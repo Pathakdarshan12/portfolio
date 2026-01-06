@@ -16,6 +16,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await entry.render();
 const readingTime = Math.ceil(entry.body.split(/\s+/).length / 200);
+const base = import.meta.env.BASE_URL;
 ---
 
 <BlogLayout
@@ -30,7 +31,7 @@ const readingTime = Math.ceil(entry.body.split(/\s+/).length / 200);
       <div class="flex items-center justify-center gap-2 mb-6">
         {entry.data.tags.map(tag => (
           <a
-            href={`/tags/${tag}`}
+            href={`${base}tags/${tag}`}
             class="px-4 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
           >
             {tag}
@@ -100,7 +101,7 @@ const readingTime = Math.ceil(entry.body.split(/\s+/).length / 200);
     <!-- Back to Blog -->
     <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800">
       <a
-        href="/blog"
+        href={`${base}blog`}
         class="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:gap-3 transition-all font-medium"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

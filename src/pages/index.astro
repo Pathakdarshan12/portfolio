@@ -10,6 +10,8 @@ const allPosts = await getCollection('blog', ({ data }) => {
 const recentPosts = allPosts
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
+
+const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout title="Home" description="Welcome to my technical blog about web development and software engineering">
@@ -27,10 +29,10 @@ const recentPosts = allPosts
           Exploring the world of web development, software engineering, and modern technology
         </p>
         <div class="flex gap-4 justify-center pt-6">
-          <a href="/blog" class="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl hover:scale-105">
+          <a href={`${base}blog`} class="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl hover:scale-105">
             Read Blog
           </a>
-          <a href="/about" class="px-8 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg font-semibold border-2 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 transition-all shadow-lg hover:shadow-xl hover:scale-105">
+          <a href={`${base}about`} class="px-8 py-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg font-semibold border-2 border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 transition-all shadow-lg hover:shadow-xl hover:scale-105">
             About Me
           </a>
         </div>
@@ -42,7 +44,7 @@ const recentPosts = allPosts
   <section class="max-w-6xl mx-auto px-4 py-16">
     <div class="flex items-center justify-between mb-10">
       <h2 class="text-3xl md:text-4xl font-bold">Recent Posts</h2>
-      <a href="/blog" class="text-blue-600 dark:text-blue-400 hover:underline font-medium flex items-center gap-1">
+      <a href={`${base}blog`} class="text-blue-600 dark:text-blue-400 hover:underline font-medium flex items-center gap-1">
         View all
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
