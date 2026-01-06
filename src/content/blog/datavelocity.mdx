@@ -9,9 +9,7 @@ draft: false
 
 ## How I Built a Lambda Architecture on Snowflake That Unifies Batch and Streaming
 
-<Callout type="info">
 **TL;DR:** I built a unified data platform that processes file batch loads AND real-time Kafka events through identical transformation logic. Same validation rules. Same SCD Type 2 procedures. Same quality gates. One codebase. No logic duplication.
-</Callout>
 
 ## The Problem Nobody Talks About
 
@@ -41,9 +39,9 @@ DataVelocity is a unified data platform handling food delivery transactions acro
 
 **Speed path:** Kafka events → Snowpipe Streaming → Landing tables (`BRONZE.*_STREAM`) → Snowflake Streams (CDC) → Bronze tables
 
-<Callout type="success">
+
 **Critical insight:** Both paths converge at Bronze. From that point forward, they use identical stored procedures. Not "similar." Not "mostly the same." **Literally the exact same SQL code.**
-</Callout>
+
 
 ```sql
 -- Streaming uses the SAME procedure as batch
@@ -108,9 +106,8 @@ CREATE TABLE BRONZE.ORDERS_STREAM (
 CREATE STREAM STREAM_ORDERS_CHANGES ON TABLE ORDERS_STREAM;
 ```
 
-<Callout type="success">
+
 **The result:** Sub-5-second ingestion latency. From Bronze onwards, streaming and batch use identical procedures. No duplicated transformation logic.
-</Callout>
 
 ### Decision #2: Metadata-Driven Validation Framework
 
@@ -247,9 +244,8 @@ INSERT INTO BRONZE.ORDERS_STREAM (
 ) VALUES (...);
 ```
 
-<Callout type="success">
 **The result:** Failed at Silver? Reprocess from Bronze. Failed at Gold? Reprocess from Silver. Source systems never know you're replaying.
-</Callout>
+
 
 ### Decision #5: Unified Status Tracking with Complete Audit Trail
 
@@ -285,9 +281,7 @@ CREATE TABLE GOLD.FACT_ORDER_STATUS_HISTORY (
 3. Updates current status
 4. Commits atomically
 
-<Callout type="success">
 **The result:** Every state transition traceable - whether it came from a CSV file at midnight or a Kafka event at 2:37 PM.
-</Callout>
 
 ## What This Architecture Delivered
 
@@ -320,7 +314,7 @@ CREATE TABLE GOLD.FACT_ORDER_STATUS_HISTORY (
    → Full audit trail with 15 status transitions logged
 ```
 
-**Total end-to-end latency:** <15 seconds
+**Total end-to-end latency:** < 15 seconds
 **Data consistency:** 100% (zero gaps or duplicates)
 **Processed:** 100+ batch files with identical quality gates
 
@@ -388,9 +382,8 @@ The framework automatically generates:
 
 **The Problem:** Pipeline failures at 3 AM. Streaming lag accumulating silently. Data quality degrading over days. No proactive alerts until users complain.
 
-<Callout type="info">
 **What's an SLA?** Service Level Agreement - a performance contract that defines acceptable thresholds for latency (speed), quality (accuracy), and availability (uptime). Think of it as your pipeline's "health check-up" rules that trigger alerts when things go wrong.
-</Callout>
+
 
 **The Solution:** Comprehensive monitoring framework with SLA tracking and automated alerting.
 
@@ -472,9 +465,7 @@ CREATE TABLE COMMON.PIPELINE_RETRY_CONFIG (
 
 **Dead Letter Queue:**
 
-<Callout type="info">
 A Dead Letter Queue isolates irrecoverable pipeline failures after retries are exhausted, preserving failed records with full context so engineers can fix data issues without blocking healthy pipeline execution.
-</Callout>
 
 ```sql
 -- Non-retryable errors isolated here for manual review
@@ -645,9 +636,7 @@ No architectural decision is free. This platform deliberately optimizes for cons
 - Cross-warehouse portability
 - Vendor-neutral orchestration
 
-<Callout type="warning">
 This was a conscious decision: the goal was to build a deeply integrated Snowflake-native platform, not a generic framework.
-</Callout>
 
 ### 2. Bronze Retention Cost vs. Unlimited Replayability
 
@@ -712,12 +701,4 @@ If you're building data platforms, dealing with Lambda Architecture complexity, 
 - SCD2 performance at streaming speeds
 - Metadata-driven architectures
 
-**LinkedIn:** [Connect with me](https://linkedin.com/in/yourprofile)
-
----
-
-<Callout type="info">
-Built with Snowflake, Kafka, Python, and a lot of coffee ☕
-
-All code, architecture diagrams, and design decisions available on [GitHub](https://github.com/Pathakdarshan12/DataVelocity-metadata-driven-lambda-platform).
-</Callout>
+**LinkedIn:** [Connect with me](https://linkedin.com/in/Pathakdarshan12)

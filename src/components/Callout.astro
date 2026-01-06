@@ -1,0 +1,30 @@
+---
+const { type = "info" } = Astro.props;
+
+const styles = {
+  info: {
+    border: "1px solid #3b82f6",
+    background: "#eff6ff",
+  },
+  warning: {
+    border: "1px solid #f59e0b",
+    background: "#fffbeb",
+  },
+  danger: {
+    border: "1px solid #ef4444",
+    background: "#fef2f2",
+  },
+};
+
+const style = styles[type] ?? styles.info;
+---
+
+<div style={`
+  border-left: 4px solid ${style.border};
+  background: ${style.background};
+  padding: 1rem;
+  border-radius: 6px;
+  margin: 1.5rem 0;
+`}>
+  <slot />
+</div>

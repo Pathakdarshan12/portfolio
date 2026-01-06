@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://Pathakdarshan12.github.io',
-  base: '/my-blog',
+  base: '/my-blog/',
   integrations: [
     mdx(),
     tailwind({
