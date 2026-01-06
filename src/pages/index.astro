@@ -12,9 +12,17 @@ const recentPosts = allPosts
   .slice(0, 3);
 
 const base = import.meta.env.BASE_URL;
+
+// Calculate years of experience
+const startYear = 2022;
+const currentYear = new Date().getFullYear();
+const yearsExp = currentYear - startYear;
 ---
 
-<BaseLayout title="Home" description="Welcome to my technical blog about web development and software engineering">
+<BaseLayout
+  title="Darshan Pathak - Data Quality Analyst & Data Engineer"
+  description="Data Quality Analyst specializing in production-grade data pipelines, dbt, Snowflake, and data validation frameworks. Building reliable data systems at scale."
+>
   <!-- Hero Section -->
   <section class="relative overflow-hidden bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-blue-950/20 dark:via-purple-950/20 dark:to-pink-950/20">
     <div class="absolute inset-0 bg-grid-pattern opacity-5"></div>
@@ -38,7 +46,7 @@ const base = import.meta.env.BASE_URL;
         <!-- Quick Stats -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto pt-8">
           <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-            <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">1+</div>
+            <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">{yearsExp}+</div>
             <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Years Experience</div>
           </div>
           <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl p-6 border border-gray-200 dark:border-gray-700">
@@ -46,7 +54,7 @@ const base = import.meta.env.BASE_URL;
             <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Technologies</div>
           </div>
           <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-            <div class="text-3xl font-bold text-pink-600 dark:text-pink-400">15+</div>
+            <div class="text-3xl font-bold text-pink-600 dark:text-pink-400">5+</div>
             <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Projects</div>
           </div>
           <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl p-6 border border-gray-200 dark:border-gray-700">
@@ -345,5 +353,15 @@ const base = import.meta.env.BASE_URL;
 
   .animate-fade-in {
     animation: fade-in 1s ease-out;
+  }
+
+  /* Smooth scroll behavior */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Enhanced hover effects */
+  a, button {
+    transition: all 0.3s ease;
   }
 </style>
