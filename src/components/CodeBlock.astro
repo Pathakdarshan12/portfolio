@@ -1,0 +1,179 @@
+---
+// CodeBlock.astro
+interface Props {
+  code: string;
+  lang?: string;
+  title?: string;
+  showLineNumbers?: boolean;
+  highlightLines?: number[];
+}
+
+const {
+  code,
+  lang = 'plaintext',
+  title,
+  showLineNumbers = false,
+  highlightLines = []
+} = Astro.props;
+
+// Function to escape HTML
+const escapeHtml = (text: string) => {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
+
+const lines = code.trim().split('\n');
+---
+
+<div class="code-block-wrapper my-6">
+  {title && (
+    <div class="code-block-header bg-gray-800 text-gray-200 px-4 py-2 rounded-t-lg border-b border-gray-700">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-mono">{title}</span>
+        <span class="text-xs text-gray-400 uppercase">{lang}</span>
+      </div>
+    </div>
+  )}
+  <div class={`code-block ${!title ? 'rounded-t-lg' : ''} rounded-b-lg overflow-hidden`}>
+    <pre class="bg-gray-900 text-gray-100 p-4 overflow-x-auto"><code class={`language-${lang}`}>{lines.map((line, index) => {
+      const lineNumber = index + 1;
+      const isHighlighted = highlightLines.includes(lineNumber);
+      return (
+        <span class={`code-line ${isHighlighted ? 'highlighted' : ''} ${showLineNumbers ? 'with-line-numbers' : ''}`} data-line={showLineNumbers ? lineNumber : undefined}>
+          {showLineNumbers && <span class="line-number">{lineNumber}</span>}
+          <span class="line-content">{escapeHtml(line)}</span>
+          {'\n'}
+        </span>
+      );
+    }).join('')}</code></pre>
+    <button
+      class="copy-button absolute top-2 right-2 bg-gray-700 hover:bg-gray-600 text-gray-200 px-3 py-1 rounded text-sm transition-colors"
+      data-code={code}
+      aria-label="Copy code to clipboard"
+    >
+      Copy
+    </button>
+  </div>
+</div>
+
+<style>
+  .code-block-wrapper {
+    position: relative;
+  }
+
+  .code-block {
+    position: relative;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  .code-block pre {
+    margin: 0;
+    padding: 1rem;
+    tab-size: 2;
+  }
+
+  .code-block code {
+    display: block;
+    font-family: inherit;
+  }
+
+  .code-line {
+    display: block;
+  }
+
+  .code-line.with-line-numbers {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .line-number {
+    display: inline-block;
+    width: 2rem;
+    text-align: right;
+    color: #6b7280;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .line-content {
+    flex: 1;
+  }
+
+  .code-line.highlighted {
+    background-color: rgba(59, 130, 246, 0.1);
+    border-left: 3px solid #3b82f6;
+    padding-left: 0.5rem;
+    margin-left: -0.5rem;
+  }
+
+  .copy-button {
+    opacity: 0;
+    transition: opacity 0.2s, background-color 0.2s;
+  }
+
+  .code-block-wrapper:hover .copy-button {
+    opacity: 1;
+  }
+
+  .copy-button:active {
+    transform: scale(0.95);
+  }
+
+  .copy-button.copied {
+    background-color: #10b981 !important;
+  }
+
+  /* Syntax highlighting colors */
+  :global(.language-sql) {
+    color: #e879f9;
+  }
+
+  :global(.language-javascript),
+  :global(.language-typescript) {
+    color: #fbbf24;
+  }
+
+  :global(.language-python) {
+    color: #60a5fa;
+  }
+</style>
+
+<script>
+  // Copy to clipboard functionality
+  document.addEventListener('DOMContentLoaded', () => {
+    const copyButtons = document.querySelectorAll('.copy-button');
+
+    copyButtons.forEach(button => {
+      button.addEventListener('click', async () => {
+        const code = button.getAttribute('data-code');
+        if (!code) return;
+
+        try {
+          await navigator.clipboard.writeText(code);
+
+          // Visual feedback
+          const originalText = button.textContent;
+          button.textContent = 'Copied!';
+          button.classList.add('copied');
+
+          setTimeout(() => {
+            button.textContent = originalText;
+            button.classList.remove('copied');
+          }, 2000);
+        } catch (err) {
+          console.error('Failed to copy code:', err);
+          button.textContent = 'Failed';
+          setTimeout(() => {
+            button.textContent = 'Copy';
+          }, 2000);
+        }
+      });
+    });
+  });
+</script>

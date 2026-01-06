@@ -1,30 +1,61 @@
 ---
-const { type = "info" } = Astro.props;
+const { post } = Astro.props;
+const base = import.meta.env.BASE_URL;
 
-const styles = {
-  info: {
-    border: "1px solid #3b82f6",
-    background: "#eff6ff",
-  },
-  warning: {
-    border: "1px solid #f59e0b",
-    background: "#fffbeb",
-  },
-  danger: {
-    border: "1px solid #ef4444",
-    background: "#fef2f2",
-  },
+const { type = 'info', title } = Astro.props;
+
+const icons = {
+  info: '📘',
+  warning: '⚠️',
+  danger: '🚨',
+  success: '✅'
 };
 
-const style = styles[type] ?? styles.info;
+const styles = {
+  info: 'bg-blue-50 border-blue-200 text-blue-900',
+  warning: 'bg-yellow-50 border-yellow-200 text-yellow-900',
+  danger: 'bg-red-50 border-red-200 text-red-900',
+  success: 'bg-green-50 border-green-200 text-green-900'
+};
 ---
 
-<div style={`
-  border-left: 4px solid ${style.border};
-  background: ${style.background};
-  padding: 1rem;
-  border-radius: 6px;
-  margin: 1.5rem 0;
-`}>
-  <slot />
+<div class={`callout ${styles[type]} border-l-4 p-4 my-6 rounded-r-lg`}>
+  <div class="flex items-start gap-3">
+    <span class="text-2xl flex-shrink-0" aria-hidden="true">
+      {icons[type]}
+    </span>
+    <div class="flex-1">
+      {title && (
+        <h4 class="font-bold mb-2 text-lg">{title}</h4>
+      )}
+      <div class="callout-content prose prose-sm max-w-none">
+        <slot />
+      </div>
+    </div>
+  </div>
 </div>
+
+<style>
+  .callout {
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .callout-content :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .callout-content :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .callout-content :global(strong) {
+    font-weight: 700;
+  }
+
+  /* Dark mode support */
+  @media (prefers-color-scheme: dark) {
+    .callout {
+      filter: brightness(0.9);
+    }
+  }
+</style>

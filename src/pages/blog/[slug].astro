@@ -69,16 +69,37 @@ const base = import.meta.env.BASE_URL;
     </header>
 
     <!-- Table of Contents -->
-    {headings.length > 0 && (
-      <aside class="mb-12 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-xl p-6 border border-blue-100 dark:border-blue-900/30">
-        <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+    {headings && headings.length > 0 && (
+      <aside class="mb-12 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-xl border border-blue-100 dark:border-blue-900/30 overflow-hidden">
+        <button
+          id="toc-toggle"
+          class="w-full p-6 flex items-center justify-between hover:bg-blue-100/50 dark:hover:bg-blue-900/20 transition-colors"
+          aria-expanded="true"
+          aria-controls="toc-content"
+        >
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+            </svg>
+            Table of Contents
+          </h2>
+          <svg
+            id="toc-chevron"
+            class="w-5 h-5 transition-transform duration-300"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
           </svg>
-          Table of Contents
-        </h2>
-        <nav class="space-y-2">
-          {headings.filter(h => h.depth <= 3).map(heading => (
+        </button>
+
+        <nav
+          id="toc-content"
+          class="px-6 pb-6 space-y-2 transition-all duration-300 ease-in-out"
+          style="max-height: 1000px; opacity: 1;"
+        >
+          {headings.filter((h: any) => h.depth <= 3).map((heading: any) => (
             <a
               href={`#${heading.slug}`}
               class={`block hover:text-blue-600 dark:hover:text-blue-400 transition-colors ${
@@ -112,3 +133,71 @@ const base = import.meta.env.BASE_URL;
     </div>
   </article>
 </BlogLayout>
+
+<script>
+  function initTOC() {
+    const tocToggle = document.getElementById('toc-toggle');
+    const tocContent = document.getElementById('toc-content');
+    const tocChevron = document.getElementById('toc-chevron');
+
+    if (!tocToggle || !tocContent || !tocChevron) return;
+
+    // Check localStorage for saved state (default: open)
+    const savedState = localStorage.getItem('toc-collapsed');
+    const isCollapsed = savedState === 'true';
+
+    // Apply initial state
+    if (isCollapsed) {
+      tocContent.style.maxHeight = '0';
+      tocContent.style.opacity = '0';
+      tocContent.style.paddingTop = '0';
+      tocContent.style.paddingBottom = '0';
+      tocChevron.style.transform = 'rotate(-90deg)';
+      tocToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    // Toggle functionality
+    tocToggle.addEventListener('click', () => {
+      const isCurrentlyExpanded = tocToggle.getAttribute('aria-expanded') === 'true';
+
+      if (isCurrentlyExpanded) {
+        // Collapse
+        tocContent.style.maxHeight = '0';
+        tocContent.style.opacity = '0';
+        tocContent.style.paddingTop = '0';
+        tocContent.style.paddingBottom = '0';
+        tocChevron.style.transform = 'rotate(-90deg)';
+        tocToggle.setAttribute('aria-expanded', 'false');
+        localStorage.setItem('toc-collapsed', 'true');
+      } else {
+        // Expand
+        tocContent.style.maxHeight = '1000px';
+        tocContent.style.opacity = '1';
+        tocContent.style.paddingTop = '';
+        tocContent.style.paddingBottom = '';
+        tocChevron.style.transform = 'rotate(0deg)';
+        tocToggle.setAttribute('aria-expanded', 'true');
+        localStorage.setItem('toc-collapsed', 'false');
+      }
+    });
+  }
+
+  // Run on initial load
+  initTOC();
+
+  // Re-run after view transitions (if using Astro's view transitions)
+  document.addEventListener('astro:page-load', initTOC);
+</script>
+
+<style>
+  #toc-content {
+    overflow: hidden;
+  }
+  #toc-toggle:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+  }
+  #toc-toggle:focus:not(:focus-visible) {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,179 @@
+---
+title: "Why Incremental Models Silently Corrupt Your Data (And How to Stop It)"
+description: "The most expensive bugs in data engineering are the ones nobody notices for months. Learn how to prevent silent data corruption in dbt incremental models."
+pubDate: 2024-01-15T00:00:00Z
+author: "Darshan Pathak"
+tags: ["dbt", "data-engineering", "incremental-models", "data-quality", "best-practices"]
+draft: false
+---
+import Callout from '/src/components/Callout.astro'
+import CodeBlock from '/src/components/CodeBlock.astro'
+
+# Why Incremental Models Silently Corrupt Your Data (And How to Stop It)
+
+<Callout type="warning">
+  **The most expensive bugs in data engineering are the ones nobody notices for months.**
+</Callout>
+
+I've seen a senior data engineer stare at a dashboard in horror, whispering "this can't be right." Revenue metrics were off by 23%. The executive team had been making decisions based on corrupted data for eleven weeks. The culprit? A single misconfigured incremental model that had been silently duplicating records.
+
+The worst part? All the tests passed. All the pipelines ran green. Everything looked fine.
+
+This is the dark side of incremental models in dbt—they fail silently, and by the time you notice, the damage has spread like a cancer through your entire data warehouse.
+
+## The Seductive Promise of Incremental Models
+
+When you first learn about incremental models, they sound like a miracle. Instead of rebuilding entire tables every run, you only process the new data. Your pipelines run faster. Your warehouse costs drop. Your boss loves you.
+
+```sql
+{{ config(
+    materialized='incremental',
+    unique_key='order_id'
+) }}
+
+select * from {{ source('raw', 'orders') }}
+{% if is_incremental() %}
+    where created_at >= (select max(created_at) from {{ this }})
+{% endif %}
+```
+
+Looks simple, right? This is where the trouble begins.
+
+## The Four Horsemen of Incremental Apocalypse
+
+### 1. Schema Drift: The Silent Killer
+
+Picture this: Your source system adds a new column called `discount_amount`. Your incremental model keeps humming along, running successfully every hour. Dashboard green. Stakeholders happy.
+
+Except now you have a problem: All records loaded *before* the column was added have no discount data. All records loaded *after* have it. Your table is now schizophrenic—half-complete, half-not.
+
+<Callout type="danger">
+  **Why it's silent:** The model doesn't fail. It keeps inserting data into the existing table structure, simply ignoring the new column. Your data quality checks might never catch this because technically, nothing broke. You just quietly stopped capturing important business data.
+</Callout>
+
+**Real cost:** A retail company I consulted for missed tracking a new promo code field for three months. They couldn't accurately calculate promotion ROI for an entire quarter. Someone's bonus probably took a hit.
+
+### 2. The Duplicate Key Nightmare
+
+Here's the nastiest failure mode. Your `unique_key` isn't actually unique.
+
+```sql
+{{ config(
+    materialized='incremental',
+    unique_key='user_id',  -- WRONG!
+    incremental_strategy='append'
+) }}
+```
+
+You meant to track user events, but you used `user_id` as the unique key with an append strategy. Now every time the same user generates an event, you append it. User #1234 generates 50 events? You now have 50 rows with `user_id=1234`.
+
+When someone asks "How many active users do we have?" you count distinct `user_id` values... and the number is correct. But when someone asks "How many total events?" you're off by orders of magnitude.
+
+<Callout type="danger">
+  **Why it's silent:** Both queries return "reasonable" numbers. The corruption only becomes visible when you do specific types of aggregations. By the time someone notices something's off, you've got months of bad data.
+</Callout>
+
+**Real example:** A SaaS company I worked with was double-counting their trial conversion metrics. They thought their conversion rate was 4.2% when it was actually 2.1%. They almost doubled their customer acquisition spend based on corrupted incrementals.
+
+### 3. Late-Arriving Data (The Time Traveler Problem)
+
+Data doesn't arrive in chronological order. An event from yesterday might show up today. A correction to last month's data might arrive now.
+
+```sql
+{% if is_incremental() %}
+    where created_at > (select max(created_at) from {{ this }})
+{% endif %}
+```
+
+This filter assumes data arrives in order. It doesn't.
+
+When a late record arrives with `created_at = '2024-01-15'` and your table already has data through `2024-01-20`, this record gets filtered out. Forever. It's not "wrong" data, it's just fashionably late. And your incremental model ghosted it.
+
+<Callout type="danger">
+  **Why it's silent:** No errors. No warnings. Just missing data. And unless you're doing reconciliation checks against the source (spoiler: most teams aren't), you'll never know those records vanished into the void.
+</Callout>
+
+**Real cost:** Financial services clients can't afford missing transactions. One late-arriving payment record that gets filtered out? That's a compliance violation, a customer complaint, and possibly a regulatory fine.
+
+### 4. The Partial Load Catastrophe
+
+Incremental runs aren't transactional by default. If your job processes 1 million records and crashes at record 750,000, you've got 750,000 records loaded and 250,000 missing.
+
+Unlike a full refresh (which is all-or-nothing), your table is now in a quantum state: partially updated, partially stale. And the next run? It might skip those missing records entirely because it thinks everything up to timestamp X is "done."
+
+<Callout type="danger">
+  **Why it's silent:** Your orchestrator marks the run as "failed," someone reruns it, it succeeds, everyone moves on. Except there's now a permanent gap in your data that nobody knows about.
+</Callout>
+
+## How to Not Destroy Your Data Warehouse
+
+### Use Full Refreshes More Than You Think
+
+Incremental models should be the exception, not the default. If your table is under 10 million rows, just rebuild it. The performance gain isn't worth the risk.
+
+### Implement Reconciliation Checks
+
+After every incremental run, compare record counts between source and target:
+
+```sql
+-- Add this as a test
+select
+    (select count(*) from source) as source_count,
+    (select count(*) from target) as target_count,
+    abs(source_count - target_count) as diff
+where diff > 100  -- tolerance threshold
+```
+
+### Use Proper Lookback Windows
+
+Don't just grab "new" data. Grab new data plus a lookback window:
+
+```sql
+{% if is_incremental() %}
+    where created_at >= (select dateadd(day, -3, max(created_at)) from {{ this }})
+{% endif %}
+```
+
+This catches late arrivals and allows for reprocessing recent data if corrections come through.
+
+### Choose Your Unique Key Like Your Career Depends On It
+
+Because it does. Your `unique_key` should be:
+
+- **Actually unique** in your source data (validate this!)
+- **Immutable** (it should never change for a given record)
+- **Present in all records** (no nulls)
+
+For event data, this is usually a UUID or a composite key like `event_id + event_timestamp`. For dimension tables, it's your natural business key.
+
+### Set Schema Change Policies
+
+```sql
+{{ config(
+    materialized='incremental',
+    unique_key='order_id',
+    on_schema_change='fail'  -- Force explicit handling
+) }}
+```
+
+Make schema changes explicit and intentional. When a column is added, you should *know* about it and *decide* how to handle backfill.
+
+### Schedule Periodic Full Refreshes
+
+Even with perfect incremental logic, drift accumulates. Schedule weekly or monthly full refreshes during off-peak hours. Think of it as defragmenting your hard drive—annoying but necessary preventive maintenance.
+
+## The Real Lesson
+
+<Callout type="info">
+  Incremental models trade simplicity for performance. That's not inherently bad, but you need to respect the complexity you're taking on.
+</Callout>
+
+- The most dangerous line in data engineering isn't broken code that throws errors. It's code that runs successfully while slowly poisoning your data. Incremental models are powerful, but they require vigilance, testing, and a healthy paranoia about what might be going wrong beneath the surface.
+
+- Every time you write `materialized='incremental'`, ask yourself: "Am I prepared to debug this at 2am when numbers don't match three months from now?"
+
+- If the answer is no, just rebuild the table.
+
+---
+
+*Have a horror story about incremental models? The dbt community has heard them all. The key is learning from them before they happen to you.*
