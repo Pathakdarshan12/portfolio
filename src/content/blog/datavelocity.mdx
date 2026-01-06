@@ -49,11 +49,11 @@ The result? **DataVelocity** - a production-grade platform that processes CSV ba
 
 DataVelocity is a unified data platform handling food delivery transactions across 10+ entities (customers, orders, deliveries, restaurants, menu items, locations) with:
 
-- ✅ Full historical tracking (SCD Type 2)
-- ⚡ Real-time event processing (< 15 second latency)
-- 🎯 Zero tolerance for data quality issues (95%+ validation pass rate)
-- 🔍 Complete observability (every record traceable)
-- 🔄 ~95% of transient operational failures self-heal via retries
+- **Full historical tracking** (SCD Type 2)
+- **Real-time event processing** (< 15 second latency)
+- **Zero tolerance for data quality issues** (95%+ validation pass rate)
+- **Complete observability** (every record traceable)
+- **~95% of transient operational failures** self-heal via retries
 
 <Image src={architecture} alt="architecture" width={800} height={450} />
 <Image src={sp_etl_master} alt="SP ETL Master" width={800} height={450} />
@@ -120,11 +120,10 @@ AS CALL SP_ETL_MASTER('ORDER_PIPELINE_STREAM', NULL);
 <Image src={observation_layer} width={800} alt = "Observation Layer" height={450} />
 
 ## Five Engineering Decisions That Made This Work
-
-### Decision #1: Dual-Stage Streaming with Unified Bronze
-
 <Image src={decisions} width={800} alt = "Decision" height={450} />
 
+
+### Decision #1: Dual-Stage Streaming with Unified Bronze
 
 Most streaming architectures push Kafka events directly into transformation logic. That creates coupling and business rules become tightly bound to Kafka's data model.
 
@@ -196,7 +195,7 @@ All validation failures logged to `*_LOAD_ERROR` tables with:
 Traditional SCD Type 2 compares columns one by one. At streaming speeds, this kills performance:
 
 ```sql
--- ❌ Slow: 10+ column comparisons
+-- Slow: 10+ column comparisons
 WHERE src.name != tgt.name
    OR src.email != tgt.email
    OR src.phone != tgt.phone
@@ -206,7 +205,7 @@ WHERE src.name != tgt.name
 **My optimization:** Compute hash once, compare once:
 
 ```sql
--- ✅ Fast: Single hash comparison
+-- Fast: Single hash comparison
 SHA2_HEX(CONCAT_WS('|',
     COALESCE(src.name, ''),
     COALESCE(src.email, ''),
@@ -326,17 +325,17 @@ CREATE TABLE GOLD.FACT_ORDER_STATUS_HISTORY (
 
 ### Measurable Outcomes
 
-- 🎯 **No logic duplication** - One `SP_ORDER_BRONZE_TO_SILVER` handles both CSV and Kafka
-- 🎯 **95%+ data quality** - Identical validation rules across ingestion modes
-- 🎯 **< 15 second streaming latency** - Kafka → Gold layer with full DQ checks
-- 🎯 **~2 second batch processing** - 5,000 records through all three layers
-- 🎯 **100% traceability** - Every record tracked via `INGEST_RUN_ID` or Kafka offset
-- 🎯 **Deterministically prevents duplicate loads** - Across 50+ test runs with intentional failures
-- 🎯 **Indefinite replay** - Bronze retained forever (not limited to Kafka's 30 days)
+- **No logic duplication** - One `SP_ORDER_BRONZE_TO_SILVER` handles both CSV and Kafka
+- **95%+ data quality** - Identical validation rules across ingestion modes
+- **< 15 second streaming latency** - Kafka → Gold layer with full DQ checks
+- **~2 second batch processing** - 5,000 records through all three layers
+- **100% traceability** - Every record tracked via `INGEST_RUN_ID` or Kafka offset
+- **Deterministically prevents duplicate loads** - Across 50+ test runs with intentional failures
+- **Indefinite replay** - Bronze retained forever (not limited to Kafka's 30 days)
 
 ### Real-World Testing: Order Lifecycle Simulation
 
-```
+```html
 📱 Customer places order (Kafka event)
    → Bronze (2 sec) → Silver (3 sec) → Gold (2 sec)
 
@@ -347,15 +346,14 @@ CREATE TABLE GOLD.FACT_ORDER_STATUS_HISTORY (
    → Bronze (2 sec) → Silver (3 sec) → Gold (2 sec)
 
 📍 Status updates (5 Kafka events: PICKED_UP → IN_TRANSIT → NEARBY → DELIVERED)
-   → Each processed in <5 seconds
+   → Each processed in < 5 seconds
 
 🎉 Order completed
    → Full audit trail with 15 status transitions logged
 ```
 
-**Total end-to-end latency:** < 15 seconds
-**Data consistency:** 100% (zero gaps or duplicates)
-**Processed:** 100+ batch files with identical quality gates
+Processed **100+ batch files** (customers, locations, restaurants, orders) with identical quality gates applied to streaming counterparts. No observed data loss.
+
 
 ## Advanced Features: Beyond Basic Lambda Architecture
 
@@ -543,7 +541,6 @@ CREATE TABLE COMMON.PIPELINE_DLQ (
 ```
 
 **Automated recovery task:**
-
 
 Runs every 15 minutes to retry failed pipelines automatically — no manual intervention needed for transient failures.
 
@@ -749,14 +746,14 @@ The resulting end-to-end latency comfortably meets real-world analytical use cas
 
 This project demonstrates:
 
-- 🔧 **Production engineering discipline** - Transactions, error handling, audit trails
-- ⚡ **Performance optimization** - Hash-based SCD2, clustering, MERGE optimization
-- 🏗️ **Architectural thinking** - Unified logic, metadata-driven, medallion layers
-- 📊 **Streaming expertise** - Kafka, CDC, exactly-once semantics
-- ✅ **Data quality focus** - Centralized validation, error logging
-- 🌍 **Real-world practicality** - Production data volumes and complexity
+- **Production engineering discipline** - Transactions, error handling, audit trails
+- **Performance optimization** - Hash-based SCD2, clustering, MERGE optimization
+- **Architectural thinking** - Unified logic, metadata-driven, medallion layers
+- **Streaming expertise** - Kafka, CDC, exactly-once semantics
+- **Data quality focus** - Centralized validation, error logging
+- **Real-world practicality** - Production data volumes and complexity
 
-## 🚀 Explore the Full Implementation
+## Explore the Full Implementation
 
 **GitHub Repository:** [DataVelocity-metadata-driven-lambda-platform](https://github.com/Pathakdarshan12/DataVelocity-metadata-driven-lambda-platform)
 
