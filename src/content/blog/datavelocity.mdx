@@ -11,8 +11,27 @@ draft: false
 import { Image } from "astro:assets";
 import architecture from "/public/images/architecture.png";
 import cdc from "/public/images/CDC.png";
+import sp_etl_master from "/public/images/sp_etl_master.png";
+import Snowpipe_kafka_connect from "/public/images/Snowpipe_kafka_connect.png";
+import medalion_architecture from "/public/images/medalion_architecture.png";
+import observation_layer from "/public/images/observation_layer.png";
+import decisions from "/public/images/decisions.png";
+import dq_validation from "/public/images/dq_validation.png";
+import hash_based_scd_type_2 from "/public/images/hash_based_scd_type_2.png";
+import status_tracking from "/public/images/status_tracking.png";
+import advanced_features from "/public/images/advanced_features.png";
+import metadata_tables from "/public/images/metadata_tables.png";
+import alert from "/public/images/dashboard/alert.png";
+import customer_pipeline_overview from "/public/images/dashboard/customer_pipeline_overview.png";
+import dead_letter_queue from "/public/images/dashboard/dead_letter_queue.png";
+import performance_analysis from "/public/images/dashboard/performance_analysis.png";
+import pipeline_health from "/public/images/dashboard/pipeline_health.png";
+import pipeline_overview from "/public/images/dashboard/pipeline_overview.png";
+import revenue_analytics from "/public/images/dashboard/revenue_analytics.png";
+import sla_complience from "/public/images/dashboard/sla_complience.png";
+import restaurant_overview from "/public/images/dashboard/restaurant_overview.png";
+import core_technology from "/public/images/core_technology.png";
 
-## How I Built a Lambda Architecture on Snowflake That Unifies Batch and Streaming
 
 **💡TL;DR:** I built a unified data platform that processes file batch loads AND real-time Kafka events through identical transformation logic. Same validation rules. Same SCD Type 2 procedures. Same quality gates. One codebase. No logic duplication.
 
@@ -36,12 +55,14 @@ DataVelocity is a unified data platform handling food delivery transactions acro
 - 🔍 Complete observability (every record traceable)
 - 🔄 ~95% of transient operational failures self-heal via retries
 
-<Image src={architecture} alt="Descriptive image alt text" width={800} height={450} />
-<Image src={cdc} alt="Descriptive image alt text" width={800} height={450} />
+<Image src={architecture} alt="architecture" width={800} height={450} />
+<Image src={sp_etl_master} alt="SP ETL Master" width={800} height={450} />
 
 ## The Three-Layer Architecture
 
 ### Layer 1: Dual Ingestion (Batch + Speed)
+
+<Image src={Snowpipe_kafka_connect} alt="SP ETL Master" width={800} height={450} />
 
 **Batch path:** CSV files → S3 → Snowflake Stage → Bronze tables
 
@@ -61,6 +82,9 @@ AS CALL SP_ETL_MASTER('ORDER_PIPELINE_STREAM', NULL);
 ```
 
 ### Layer 2: Medallion Transformation (Bronze → Silver → Gold)
+
+<Image src={medalion_architecture} alt = "Medallion" width={800} height={450} />
+
 
 #### Bronze Layer - Raw data with minimal transformation
 
@@ -93,9 +117,14 @@ AS CALL SP_ETL_MASTER('ORDER_PIPELINE_STREAM', NULL);
 - **Real-time monitoring:** SLA tracking, automated alerts, performance metrics
 - **Audit trail:** Every record traceable via `INGEST_RUN_ID` (batch) or Kafka offset + `BATCH_ID` (streaming)
 
+<Image src={observation_layer} width={800} alt = "Observation Layer" height={450} />
+
 ## Five Engineering Decisions That Made This Work
 
 ### Decision #1: Dual-Stage Streaming with Unified Bronze
+
+<Image src={decisions} width={800} alt = "Decision" height={450} />
+
 
 Most streaming architectures push Kafka events directly into transformation logic. That creates coupling and business rules become tightly bound to Kafka's data model.
 
@@ -113,6 +142,7 @@ CREATE TABLE BRONZE.ORDERS_STREAM (
 -- CDC captures changes
 CREATE STREAM STREAM_ORDERS_CHANGES ON TABLE ORDERS_STREAM;
 ```
+<Image src={cdc} width={800} alt = "CDC" height={450} />
 
 
 **The result:** Sub-5-second ingestion latency. From Bronze onwards, streaming and batch use identical procedures. No duplicated transformation logic.
@@ -136,11 +166,7 @@ INSERT INTO COMMON.DQ_CONFIG VALUES (
 ```
 
 **Five validation types supported:**
-1. Mandatory checks
-2. Value checks
-3. Referential integrity
-4. Pattern validation
-5. Custom business rules
+<Image src={dq_validation} width={800} alt = "DQ Validation" height={450} />
 
 **The payoff:** Add a new validation rule? Insert one row. No code changes. No deployment. Both batch and streaming pick it up automatically.
 
@@ -219,6 +245,9 @@ INSERT INTO gold.dim_customer
 SELECT * FROM staging WHERE SCD_ACTION IN ('INSERT', 'UPDATE');
 ```
 
+<Image src={hash_based_scd_type_2} width={800} alt = "Hash" height={450} />
+
+
 **Performance impact:** Handles streaming ingestion rates without breaking a sweat. Tested with 10k+ updates per micro-batch.
 
 ### Decision #4: Transactional Bronze with Indefinite Replay
@@ -289,6 +318,8 @@ CREATE TABLE GOLD.FACT_ORDER_STATUS_HISTORY (
 3. Updates current status
 4. Commits atomically
 
+<Image src={status_tracking} width={800} alt = "Status Tracking" height={450} />
+
 **The result:** Every state transition traceable - whether it came from a CSV file at midnight or a Kafka event at 2:37 PM.
 
 ## What This Architecture Delivered
@@ -329,6 +360,8 @@ CREATE TABLE GOLD.FACT_ORDER_STATUS_HISTORY (
 ## Advanced Features: Beyond Basic Lambda Architecture
 
 Building the unified batch/streaming pipeline was phase one. Production systems need automation, monitoring, testing, and analytics.
+
+<Image src={advanced_features} width={800} alt = "Advanced Features" height={450} />
 
 ### Feature #1: Metadata-Driven Ingestion Framework
 
@@ -380,6 +413,10 @@ The framework automatically generates:
 - DQ validation (quality checks)
 - Audit logging (traceability)
 
+All from metadata configuration — minimum hardcoded SQL!
+
+<Image src={metadata_tables} width={800} alt = "Metadata Tables" height={450} />
+
 **Impact:**
 - 15 minutes to add new entity (vs. 4+ hours of procedure writing)
 - Zero code deployment for new sources
@@ -391,7 +428,6 @@ The framework automatically generates:
 **The Problem:** Pipeline failures at 3 AM. Streaming lag accumulating silently. Data quality degrading over days. No proactive alerts until users complain.
 
 **What's an SLA?** Service Level Agreement - a performance contract that defines acceptable thresholds for latency (speed), quality (accuracy), and availability (uptime). Think of it as your pipeline's "health check-up" rules that trigger alerts when things go wrong.
-
 
 **The Solution:** Comprehensive monitoring framework with SLA tracking and automated alerting.
 
@@ -413,6 +449,8 @@ INSERT INTO COMMON.PIPELINE_SLA VALUES
 ('ORDER_PIPELINE_STREAM', 'QUALITY', 95, 'PERCENT', 'WARNING', 'SLACK'),
 ('CUSTOMER_PIPELINE', 'AVAILABILITY', 99.9, 'PERCENT', 'CRITICAL', 'PAGERDUTY');
 ```
+
+<Image src={sla_complience} width={800} alt = "SLA" height={450} />
 
 **Real-time monitoring views:**
 
@@ -438,6 +476,24 @@ SELECT
     END AS sla_status
 FROM VW_QUALITY_SLA;
 ```
+
+<Image src={pipeline_overview} width={800} alt = "Pipeline Overview" height={450} />
+
+**Automated alerting task:**
+
+```sql
+CREATE TASK TASK_SLA_MONITOR
+WAREHOUSE = ADHOC_WH
+SCHEDULE = '5 MINUTE'
+AS
+BEGIN
+    -- Check all SLAs
+    -- Send alerts to Slack/PagerDuty for breaches
+    -- Log incidents to audit table
+END;
+```
+<Image src={alert} width={800} alt = "Alert" height={450} />
+
 
 **Impact:**
 - Proactive alerts before users notice issues
@@ -485,6 +541,13 @@ CREATE TABLE COMMON.PIPELINE_DLQ (
     requires_manual_intervention BOOLEAN DEFAULT TRUE
 );
 ```
+
+**Automated recovery task:**
+
+
+Runs every 15 minutes to retry failed pipelines automatically — no manual intervention needed for transient failures.
+
+<Image src={dead_letter_queue} width={800} alt = "Error Analysis and Dead Letter Queue Handling" height={450} />
 
 **Impact:**
 - 95% of transient failures auto-recover within 5 minutes
@@ -557,6 +620,11 @@ Built a production-ready Streamlit dashboard for real-time monitoring and analyt
 - Interactive exploration vs. static dashboards
 - Mobile access for on-the-go monitoring
 
+<Image src={pipeline_overview} width={800} alt = "pipeline_overview" height={450} />
+<Image src={customer_pipeline_overview} width={800} alt = "customer_pipeline_overview" height={450} />
+<Image src={restaurant_overview} width={800} alt = "restaurant_overview" height={450} />
+<Image src={revenue_analytics} width={800} alt = "revenue_analytics" height={450} />
+
 ## Tech Stack & Performance Optimization
 
 ### Core Technologies
@@ -580,6 +648,9 @@ Built a production-ready Streamlit dashboard for real-time monitoring and analyt
 - Pure SQL for all transformations
 - Python for event generation and testing
 - Streamlit for interactive dashboards
+
+<Image src={core_technology} width={800} alt = "Core Technologies" height={450} />
+
 
 ### Performance Optimization Strategies
 

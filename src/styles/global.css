@@ -12,7 +12,6 @@
   }
 }
 
-/* Medium-inspired Prose styles for blog content */
 .prose {
   @apply text-gray-900 dark:text-gray-100;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -20,7 +19,6 @@
   letter-spacing: -0.003em;
 }
 
-/* Medium uses Georgia for body text - elegant serif */
 .prose p,
 .prose li,
 .prose blockquote {
@@ -28,6 +26,18 @@
   font-size: 1.25rem; /* 20px */
   line-height: 1.9;
   letter-spacing: -0.003em;
+}
+
+.article-title {
+  @apply text-5xl md:text-6xl font-bold mb-4 mt-12 text-gray-900 dark:text-gray-100 scroll-mt-20;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(2.5rem, 5vw, 3.5rem); /* responsive like Medium */
+  font-weight: 550;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: #111827; /* gray-900 */
+  margin-bottom: 1.5rem;
+  text-align: left;
 }
 
 .prose h1 {
@@ -80,7 +90,6 @@
   @apply italic;
 }
 
-/* Medium-style inline code */
 .prose code {
   @apply bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-base font-mono before:content-[''] after:content-[''];
   color: #1a1a1a;
@@ -92,7 +101,6 @@
   color: #e8e8e8;
 }
 
-/* Code blocks with Medium styling */
 .prose pre {
   @apply bg-gray-50 dark:bg-gray-900 p-6 rounded-lg overflow-x-auto my-10 border border-gray-200 dark:border-gray-800;
 }
@@ -103,7 +111,6 @@
   line-height: 1.6;
 }
 
-/* Medium's link style - subtle underline */
 .prose a {
   @apply text-gray-900 dark:text-gray-100 no-underline;
   background-image: linear-gradient(to right, currentColor 0%, currentColor 100%);
@@ -117,7 +124,6 @@
   background-size: 0 1px;
 }
 
-/* Lists with Medium spacing */
 .prose ul, .prose ol {
   @apply ml-8 mb-8 space-y-3;
 }
@@ -147,7 +153,6 @@
   @apply my-3;
 }
 
-/* Medium's iconic blockquote style */
 .prose blockquote {
   @apply border-l-4 border-gray-900 dark:border-gray-100 pl-6 pr-0 italic my-10;
   font-size: 1.375rem; /* 22px */
@@ -167,7 +172,6 @@
   line-height: inherit;
 }
 
-/* Images with Medium style captions */
 .prose img {
   @apply rounded-none shadow-none my-10 w-full;
   max-width: 100%;
@@ -184,7 +188,6 @@
   line-height: 1.5;
 }
 
-/* Horizontal rule - Medium style */
 .prose hr {
   @apply my-12 border-0 text-center;
   height: 0;
@@ -202,7 +205,7 @@
   color: rgba(168, 168, 168, 1);
 }
 
-/* Tables with Medium styling */
+/* Tables*/
 .prose table {
   @apply w-full my-10 border-collapse;
   font-size: 1rem;
@@ -222,12 +225,6 @@
   @apply border-b-0;
 }
 
-/* First paragraph drop cap (optional Medium feature) */
-.prose > p:first-of-type::first-letter {
-  @apply float-left text-6xl font-bold leading-none mr-2 text-gray-900 dark:text-gray-100;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  margin-top: 0.1em;
-}
 
 /* Line clamp utilities */
 .line-clamp-2 {
@@ -244,7 +241,7 @@
   overflow: hidden;
 }
 
-/* Medium-style scrollbar */
+/* scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -275,7 +272,7 @@
   z-index: 1000;
 }
 
-/* Highlight/selection color - Medium green */
+/* Highlight/selection color - green */
 ::selection {
   background-color: #c7f5c3;
   color: #1a1a1a;
