@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('blog', ({ data }) => {
+    return data.draft !== true;
+  });
+
+  const allTags = [...new Set(allPosts.flatMap(post => post.data.tags))];
+
+  return allTags.map(tag => {
+    const filteredPosts = allPosts.filter(post =>
+      post.data.tags.includes(tag)
+    ).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+    return {
+      params: { tag },
+      props: { posts: filteredPosts, tag }
+    };
+  });
+}
+
+const { posts, tag } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title={`Posts tagged with "${tag}"`}
+  description={`Browse all posts tagged with ${tag}`}
+>
+  <div class="max-w-6xl mx-auto px-4 py-12">
+    <!-- Header -->
+    <div class="mb-12">
+      <a
+        href={`${base}blog`}
+        class="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:gap-3 transition-all font-medium mb-6"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Back to all posts
+      </a>
+
+      <div class="flex items-center gap-4 mb-4">
+        <h1 class="text-4xl md:text-5xl font-bold">
+          Posts tagged with
+        </h1>
+        <span class="px-6 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-2xl font-bold">
+          #{tag}
+        </span>
+      </div>
+
+      <p class="text-xl text-gray-600 dark:text-gray-400">
+        {posts.length} {posts.length === 1 ? 'article' : 'articles'} found
+      </p>
+    </div>
+
+    <!-- Posts Grid -->
+    {posts.length > 0 ? (
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {posts.map(post => (
+          <BlogCard post={post} />
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-20 bg-white dark:bg-gray-800 rounded-xl shadow-md">
+        <svg class="w-20 h-20 mx-auto mb-4 text-gray-400 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+        </svg>
+        <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-gray-100">No posts found</h2>
+        <p class="text-gray-600 dark:text-gray-400">There are no posts with this tag yet.</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>
