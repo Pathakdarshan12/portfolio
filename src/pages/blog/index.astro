@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+
+// Get all non-draft posts, sorted by date
+const allPosts = await getCollection('blog', ({ data }) => {
+  return data.draft !== true;
+});
+
+const sortedPosts = allPosts.sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+// Extract unique tags
+const allTags = [...new Set(allPosts.flatMap(post => post.data.tags))];
+---
+
+<BaseLayout title="All Posts" description="Browse all blog posts">
+  <div class="max-w-4xl mx-auto px-4 py-12">
+    <h1 class="text-4xl font-bold mb-8">All Posts</h1>
+    
+    <!-- Tag Filter -->
+    <div class="flex flex-wrap gap-2 mb-8">
+      {allTags.map(tag => (
+        <a 
+          href={`/tags/${tag}`}
+          class="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-full text-sm hover:bg-gray-300"
+        >
+          #{tag}
+        </a>
+      ))}
+    </div>
+
+    <!-- Posts Grid -->
+    <div class="space-y-8">
+      {sortedPosts.map(post => (
+        <BlogCard post={post} />
+      ))}
+    </div>
+  </div>
+</BaseLayout>
