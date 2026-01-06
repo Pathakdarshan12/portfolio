@@ -1,34 +1,24 @@
 ---
-const { post } = Astro.props;
-const base = import.meta.env.BASE_URL;
-
 const { type = 'info', title } = Astro.props;
 
 const icons = {
-  info: '📘',
+  info: '💡',
   warning: '⚠️',
   danger: '🚨',
   success: '✅'
 };
-
-const styles = {
-  info: 'bg-blue-50 border-blue-200 text-blue-900',
-  warning: 'bg-yellow-50 border-yellow-200 text-yellow-900',
-  danger: 'bg-red-50 border-red-200 text-red-900',
-  success: 'bg-green-50 border-green-200 text-green-900'
-};
 ---
 
-<div class={`callout ${styles[type]} border-l-4 p-4 my-6 rounded-r-lg`}>
-  <div class="flex items-start gap-3">
-    <span class="text-2xl flex-shrink-0" aria-hidden="true">
+<div class={`callout callout-${type}`}>
+  <div class="callout-inner">
+    <span class="callout-icon" aria-hidden="true">
       {icons[type]}
     </span>
-    <div class="flex-1">
+    <div class="callout-body">
       {title && (
-        <h4 class="font-bold mb-2 text-lg">{title}</h4>
+        <h4 class="callout-title">{title}</h4>
       )}
-      <div class="callout-content prose prose-sm max-w-none">
+      <div class="callout-content">
         <slot />
       </div>
     </div>
@@ -37,7 +27,52 @@ const styles = {
 
 <style>
   .callout {
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    margin: 2em 0;
+    border-radius: 4px;
+    overflow: hidden;
+    font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  .callout-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px;
+  }
+
+  .callout-icon {
+    font-size: 24px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .callout-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .callout-title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0 0 8px 0;
+    font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  .callout-content {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .callout-content :global(p) {
+    margin: 0;
+    font-family: charter, Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 18px;
+    line-height: 1.58;
+  }
+
+  .callout-content :global(p + p) {
+    margin-top: 1em;
   }
 
   .callout-content :global(p:first-child) {
@@ -52,10 +87,153 @@ const styles = {
     font-weight: 700;
   }
 
-  /* Dark mode support */
-  @media (prefers-color-scheme: dark) {
-    .callout {
-      filter: brightness(0.9);
+  .callout-content :global(a) {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .callout-content :global(code) {
+    background-color: rgba(0, 0, 0, 0.05);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: Menlo, Monaco, "Courier New", monospace;
+    font-size: 15px;
+  }
+
+  /* Info style */
+  .callout-info {
+    background-color: rgba(236, 246, 255, 1);
+    border-left: 4px solid rgba(59, 130, 246, 1);
+  }
+
+  .callout-info .callout-title {
+    color: rgba(30, 64, 175, 1);
+  }
+
+  .callout-info .callout-content {
+    color: rgba(30, 58, 138, 1);
+  }
+
+  /* Warning style */
+  .callout-warning {
+    background-color: rgba(254, 252, 232, 1);
+    border-left: 4px solid rgba(234, 179, 8, 1);
+  }
+
+  .callout-warning .callout-title {
+    color: rgba(133, 77, 14, 1);
+  }
+
+  .callout-warning .callout-content {
+    color: rgba(113, 63, 18, 1);
+  }
+
+  /* Danger style */
+  .callout-danger {
+    background-color: rgba(254, 242, 242, 1);
+    border-left: 4px solid rgba(239, 68, 68, 1);
+  }
+
+  .callout-danger .callout-title {
+    color: rgba(153, 27, 27, 1);
+  }
+
+  .callout-danger .callout-content {
+    color: rgba(127, 29, 29, 1);
+  }
+
+  /* Success style */
+  .callout-success {
+    background-color: rgba(240, 253, 244, 1);
+    border-left: 4px solid rgba(34, 197, 94, 1);
+  }
+
+  .callout-success .callout-title {
+    color: rgba(20, 83, 45, 1);
+  }
+
+  .callout-success .callout-content {
+    color: rgba(22, 101, 52, 1);
+  }
+
+  /* Dark mode */
+  :global(.dark) .callout-info {
+    background-color: rgba(30, 58, 138, 1);
+    border-left-color: rgba(96, 165, 250, 1);
+  }
+
+  :global(.dark) .callout-info .callout-title {
+    color: rgba(191, 219, 254, 1);
+  }
+
+  :global(.dark) .callout-info .callout-content {
+    color: rgba(219, 234, 254, 1);
+  }
+
+  :global(.dark) .callout-warning {
+    background-color: rgba(113, 63, 18, 1);
+    border-left-color: rgba(250, 204, 21, 1);
+  }
+
+  :global(.dark) .callout-warning .callout-title {
+    color: rgba(254, 249, 195, 1);
+  }
+
+  :global(.dark) .callout-warning .callout-content {
+    color: rgba(254, 252, 232, 1);
+  }
+
+  :global(.dark) .callout-danger {
+    background-color: rgba(127, 29, 29, 1);
+    border-left-color: rgba(248, 113, 113, 1);
+  }
+
+  :global(.dark) .callout-danger .callout-title {
+    color: rgba(254, 226, 226, 1);
+  }
+
+  :global(.dark) .callout-danger .callout-content {
+    color: rgba(254, 242, 242, 1);
+  }
+
+  :global(.dark) .callout-success {
+    background-color: rgba(22, 101, 52, 1);
+    border-left-color: rgba(74, 222, 128, 1);
+  }
+
+  :global(.dark) .callout-success .callout-title {
+    color: rgba(220, 252, 231, 1);
+  }
+
+  :global(.dark) .callout-success .callout-content {
+    color: rgba(240, 253, 244, 1);
+  }
+
+  :global(.dark) .callout-content :global(code) {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .callout-inner {
+      padding: 16px 20px;
+      gap: 12px;
+    }
+
+    .callout-icon {
+      font-size: 20px;
+    }
+
+    .callout-title {
+      font-size: 16px;
+    }
+
+    .callout-content {
+      font-size: 15px;
+    }
+
+    .callout-content :global(p) {
+      font-size: 16px;
     }
   }
 </style>
