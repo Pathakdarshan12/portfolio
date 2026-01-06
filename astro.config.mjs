@@ -4,7 +4,7 @@ import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://Pathakdarshan12.github.io',
+  site: 'https://Pathakdarshan12.github.io/my-blog/',
   base: '/my-blog/',
   integrations: [
     mdx(),
