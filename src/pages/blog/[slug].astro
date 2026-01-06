@@ -1,14 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import BlogLayout from '../../layouts/BlogLayout.astro';
-import TableOfContents from '../../components/TableOfContents.astro';
-import ReadingTime from '../../components/ReadingTime.astro';
 
 export async function getStaticPaths() {
   const blogEntries = await getCollection('blog', ({ data }) => {
     return data.draft !== true;
   });
-  
+
   return blogEntries.map(entry => ({
     params: { slug: entry.slug },
     props: { entry },
@@ -17,53 +15,99 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await entry.render();
-
 const readingTime = Math.ceil(entry.body.split(/\s+/).length / 200);
 ---
 
-<BlogLayout 
+<BlogLayout
   title={entry.data.title}
   description={entry.data.description}
   pubDate={entry.data.pubDate}
   image={entry.data.image}
 >
-  <article class="max-w-3xl mx-auto px-4 py-12">
+  <article class="max-w-4xl mx-auto px-4 py-12">
     <!-- Header -->
-    <header class="mb-8">
-      <h1 class="text-5xl font-bold mb-4">{entry.data.title}</h1>
-      <div class="flex items-center gap-4 text-gray-600 dark:text-gray-400">
-        <time datetime={entry.data.pubDate.toISOString()}>
+    <header class="mb-12 text-center max-w-3xl mx-auto">
+      <div class="flex items-center justify-center gap-2 mb-6">
+        {entry.data.tags.map(tag => (
+          <a
+            href={`/tags/${tag}`}
+            class="px-4 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
+          >
+            {tag}
+          </a>
+        ))}
+      </div>
+
+      <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+        {entry.data.title}
+      </h1>
+
+      <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+        {entry.data.description}
+      </p>
+
+      <div class="flex items-center justify-center gap-6 text-gray-600 dark:text-gray-400">
+        <time datetime={entry.data.pubDate.toISOString()} class="flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
           {entry.data.pubDate.toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'long',
             day: 'numeric'
           })}
         </time>
-        <span>•</span>
-        <ReadingTime minutes={readingTime} />
-      </div>
-      <div class="flex gap-2 mt-4">
-        {entry.data.tags.map(tag => (
-          <a 
-            href={`/tags/${tag}`}
-            class="text-sm text-blue-600 hover:underline"
-          >
-            #{tag}
-          </a>
-        ))}
+        <span class="text-gray-400">•</span>
+        <span class="flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          {readingTime} min read
+        </span>
       </div>
     </header>
 
-    <!-- Table of Contents (sticky) -->
+    <!-- Table of Contents -->
     {headings.length > 0 && (
-      <aside class="lg:fixed lg:top-24 lg:right-8 lg:w-64 mb-8 lg:mb-0">
-        <TableOfContents headings={headings} />
+      <aside class="mb-12 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-xl p-6 border border-blue-100 dark:border-blue-900/30">
+        <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+          </svg>
+          Table of Contents
+        </h2>
+        <nav class="space-y-2">
+          {headings.filter(h => h.depth <= 3).map(heading => (
+            <a
+              href={`#${heading.slug}`}
+              class={`block hover:text-blue-600 dark:hover:text-blue-400 transition-colors ${
+                heading.depth === 2 ? 'font-medium' :
+                heading.depth === 3 ? 'pl-4 text-sm text-gray-600 dark:text-gray-400' : ''
+              }`}
+            >
+              {heading.text}
+            </a>
+          ))}
+        </nav>
       </aside>
     )}
 
     <!-- Article Content -->
-    <div class="prose prose-lg dark:prose-invert max-w-none">
+    <div class="prose prose-lg dark:prose-invert max-w-none prose-headings:scroll-mt-20 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-code:text-pink-600 dark:prose-code:text-pink-400 prose-pre:bg-gray-900 dark:prose-pre:bg-gray-950 prose-img:rounded-xl prose-img:shadow-lg">
       <Content />
+    </div>
+
+    <!-- Back to Blog -->
+    <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800">
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:gap-3 transition-all font-medium"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Back to all posts
+      </a>
     </div>
   </article>
 </BlogLayout>

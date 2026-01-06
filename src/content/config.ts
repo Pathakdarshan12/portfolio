@@ -5,9 +5,10 @@ const blogCollection = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    pubDate: z.coerce.date(), // This will auto-convert string dates
+    pubDate: z.coerce.date(),
     tags: z.array(z.string()),
     draft: z.boolean().default(false),
+    image: z.string().optional(),
   }),
 });
 

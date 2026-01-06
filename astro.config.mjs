@@ -4,11 +4,12 @@ import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://yourusername.github.io',
+  site: 'https://Pathakdarshan12.github.io',
+  base: '/my-blog',
   integrations: [
     mdx(),
     tailwind({
-      applyBaseStyles: false, // Optional: prevents Tailwind from applying base styles
+      applyBaseStyles: false,
     }),
     sitemap(),
   ],

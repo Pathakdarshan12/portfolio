@@ -11,55 +11,55 @@ interface Props {
   type?: 'website' | 'article';
 }
 
-const { title, description, image = '/images/og-default.jpg', pubDate, type = 'website' } = Astro.props;
+const { title, description, image = '/og-default.jpg', pubDate, type = 'website' } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const socialImage = new URL(image, Astro.site);
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  
-  <!-- Primary Meta Tags -->
-  <title>{title} | My Blog</title>
+
+  <title>{title} | DevBlog</title>
   <meta name="title" content={title} />
   <meta name="description" content={description} />
   <link rel="canonical" href={canonicalURL} />
-  
-  <!-- Open Graph / Facebook -->
+
   <meta property="og:type" content={type} />
   <meta property="og:url" content={canonicalURL} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content={socialImage} />
   {pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
-  
-  <!-- Twitter -->
+
   <meta property="twitter:card" content="summary_large_image" />
   <meta property="twitter:url" content={canonicalURL} />
   <meta property="twitter:title" content={title} />
   <meta property="twitter:description" content={description} />
-  <meta property="twitter:image" content={socialImage} />
-  
-  <!-- RSS Feed -->
-  <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml" />
-  
-  <!-- Favicon -->
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-  
-  <!-- Sitemap -->
-  <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{title} | My Blog</title>
-  <meta name="description" content={description} />
-  <link rel="canonical" href={canonicalURL} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
+  <script is:inline>
+    const theme = (() => {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+        return localStorage.getItem('theme');
+      }
+      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+      return 'light';
+    })();
+
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
 </head>
-<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
-  <slot />
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+  <Header />
+  <main>
+    <slot />
+  </main>
+  <Footer />
 </body>
 </html>
