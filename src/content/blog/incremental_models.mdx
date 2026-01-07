@@ -1,16 +1,17 @@
 ---
 title: "dbt Incremental Models Can Quietly Break Your Data (Here's How to Fix It)"
 description: "The worst data bugs are the ones you don't see coming. Here's how to keep your dbt incremental models from silently corrupting your data."
-pubDate: 2024-01-15T00:00:00Z
+pubDate: 2026-01-07T00:00:00Z
 author: "Darshan Pathak"
 tags: ["dbt", "data-engineering", "incremental-models", "data-quality", "best-practices"]
 draft: false
 ---
+
 import { Image } from "astro:assets";
-import Callout from '/src/components/Callout.astro';
-import CodeBlock from '/src/components/CodeBlock.astro';
+import Callout from "/src/components/Callout.astro";
+import CodeBlock from "/src/components/CodeBlock.astro";
 import incremental_load from "/public/images/incremental_load.png";
-import incremental_stratergy from "/public/images/incremental_stratergy.png";
+import incremental_strategy from "/public/images/incremental_strategy.png";
 
 <Callout type="warning">
   *The worst data bugs are the ones you discover too late.*
@@ -32,7 +33,12 @@ Imagine you have a giant notebook where you write down every customer order. Eve
 
 ## Why Incremental Models Look So Good
 
-<Image src={incremental_stratergy} width={800} alt = "incremental_strategy" height={450} />
+<Image
+  src={incremental_strategy}
+  alt="Incremental model strategy"
+  width={1200}
+  quality={80}
+/>
 
 When you first learn about incremental models, they seem amazing. Instead of rebuilding entire tables every time, you only process new data. Your pipelines run faster. Your cloud costs drop. Everyone's happy.
 
@@ -51,11 +57,15 @@ select * from {{ source('raw', 'orders') }}
 
 But here's the catch: *When it breaks, it breaks silently.*
 
----
-
 ## Four Ways Incremental Models Fail Silently
 
-<Image src={incremental_load} width={800} alt = "Core Technologies" height={450} />
+<Image
+  src={incremental_load}
+  alt="incremental_load"
+  width={1200}
+  quality={80}
+/>
+
 
 ### 1. Schema Changes You Don't Notice
 
