@@ -5,130 +5,292 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout title="About" description="About Darshan Pathak – Data Quality & Data Engineering">
   <div class="max-w-4xl mx-auto px-4 py-12">
 
-    <!-- Header -->
-    <div class="mb-12">
-      <h1 class="text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-gray-100">
-        About Me
+    <!-- Header with Role Context -->
+    <div class="mb-16">
+      <div class="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium mb-6">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        Associate Data Quality Analyst @ IntegriChain
+      </div>
+
+      <h1 class="text-5xl md:text-6xl font-bold mb-6 text-gray-900 dark:text-gray-100">
+        Building reliable data systems.<br/>
+        <span class="text-blue-600 dark:text-blue-400">One validation at a time.</span>
       </h1>
-      <p class="text-xl text-gray-600 dark:text-gray-400">
-        Data Quality Analyst · Data Engineering Enthusiast · Systems Thinker
+
+      <p class="text-xl text-gray-600 dark:text-gray-400 leading-relaxed">
+        I'm Darshan Pathak, a data quality engineer focused on the unglamorous work that keeps production pipelines running: validation logic, data reconciliation, and ensuring that numbers in dashboards match the truth in databases.
       </p>
     </div>
 
+    <!-- Key Stats Bar -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
+      <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 text-center">
+        <div class="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">95%+</div>
+        <div class="text-sm text-gray-600 dark:text-gray-400">Data Quality Score</div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 text-center">
+        <div class="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-1">50+</div>
+        <div class="text-sm text-gray-600 dark:text-gray-400">Validation Rules</div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 text-center">
+        <div class="text-3xl font-bold text-green-600 dark:text-green-400 mb-1">20+</div>
+        <div class="text-sm text-gray-600 dark:text-gray-400">Production Tables</div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 text-center">
+        <div class="text-3xl font-bold text-orange-600 dark:text-orange-400 mb-1">Sub-15s</div>
+        <div class="text-sm text-gray-600 dark:text-gray-400">Stream Latency</div>
+      </div>
+    </div>
+
     <!-- Main Content -->
-    <div class="prose prose-lg dark:prose-invert max-w-none space-y-8">
+    <div class="space-y-12">
 
-      <!-- Introduction -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl p-8 border border-gray-200 dark:border-gray-700">
-        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300 mb-4">
-          Hi, I'm <strong class="text-gray-900 dark:text-gray-100">Darshan Shashikant Pathak</strong>, a data professional based in Pune, India. I currently work as an <strong class="text-gray-900 dark:text-gray-100">Associate Data Quality Analyst at IntegriChain</strong>, where I design and validate production-grade data pipelines running on Snowflake.
-        </p>
-        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-          My core focus is ensuring <strong class="text-gray-900 dark:text-gray-100">data correctness, reliability, and scalability</strong> across ELT workflows. I work closely with data engineering teams to validate incremental models, enforce business rules, and prevent silent data issues before they reach analytics and executive dashboards.
-        </p>
-      </div>
+      <!-- What I Do -->
+      <section>
+        <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-gray-100 flex items-center gap-3">
+          <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          What I Do
+        </h2>
 
-      <!-- What I Work On -->
-      <div>
-        <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100">What I Work On</h2>
-        <div class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-          <ul class="space-y-3 text-gray-700 dark:text-gray-300">
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Designing and validating ELT pipelines on Snowflake</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Building dbt-based transformation and testing workflows</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Implementing data quality frameworks using SQL and Python</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Reconciling analytical metrics across Snowflake and BI layers</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Evaluating schema, logic, and data lineage changes in production pipelines</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Why This Exists -->
-      <div>
-        <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100">Why This Portfolio Exists</h2>
-        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-          <p class="text-gray-700 dark:text-gray-300 mb-4">
-            This portfolio is a technical journal of the problems I solve while working with real-world data systems. I write about data modeling trade-offs, incremental pipeline pitfalls, Lambda architectures, data quality failures, and the practical realities of running analytics platforms in production.
+        <div class="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-xl p-8 border border-blue-200 dark:border-blue-900/30 mb-6">
+          <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300 mb-4">
+            I design and validate production ELT pipelines on <strong class="text-gray-900 dark:text-gray-100">Snowflake</strong>, working at the intersection of data engineering and quality assurance. My job is to ensure that data transformations are correct, consistent, and complete before they reach analytics layers and business dashboards.
           </p>
-          <p class="text-gray-700 dark:text-gray-300">
-            Everything here is based on hands-on work—no theory-only posts, no buzzwords.
+          <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+            This means building validation frameworks that catch silent failures, reconciling metrics across pipeline stages, and working closely with engineering teams to prevent data issues from becoming production incidents.
           </p>
         </div>
-      </div>
-
-      <!-- Technical Stack -->
-      <div>
-        <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100">Technical Stack</h2>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-gray-100">Languages & Databases</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm">Python</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm">SQL</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm">Snowflake</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm">PostgreSQL</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm">MySQL</span>
-            </div>
+            <h3 class="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100 flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Pipeline Validation
+            </h3>
+            <ul class="space-y-2 text-gray-700 dark:text-gray-300 text-sm">
+              <li class="flex items-start gap-2">
+                <span class="text-blue-600 dark:text-blue-400 mt-1">•</span>
+                <span>Designing test cases for incremental ELT models</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-blue-600 dark:text-blue-400 mt-1">•</span>
+                <span>Building dbt tests for transformation logic</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-blue-600 dark:text-blue-400 mt-1">•</span>
+                <span>Validating SCD Type 2 history tracking</span>
+              </li>
+            </ul>
           </div>
 
           <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-gray-100">Data Engineering</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full text-sm">dbt</span>
-              <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full text-sm">Kafka</span>
-              <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full text-sm">Airflow</span>
-              <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full text-sm">PySpark</span>
-              <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full text-sm">ETL/ELT</span>
-            </div>
+            <h3 class="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100 flex items-center gap-2">
+              <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              Data Reconciliation
+            </h3>
+            <ul class="space-y-2 text-gray-700 dark:text-gray-300 text-sm">
+              <li class="flex items-start gap-2">
+                <span class="text-purple-600 dark:text-purple-400 mt-1">•</span>
+                <span>Cross-validating metrics across pipeline layers</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-purple-600 dark:text-purple-400 mt-1">•</span>
+                <span>Investigating discrepancies in analytical outputs</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-purple-600 dark:text-purple-400 mt-1">•</span>
+                <span>Ensuring consistency between Snowflake and BI tools</span>
+              </li>
+            </ul>
           </div>
 
           <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-gray-100">Cloud & Tools</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-sm">AWS</span>
-              <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-sm">Docker</span>
-              <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-sm">GitHub</span>
-              <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-sm">Streamlit</span>
-              <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-sm">Power BI</span>
-            </div>
+            <h3 class="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100 flex items-center gap-2">
+              <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              Quality Frameworks
+            </h3>
+            <ul class="space-y-2 text-gray-700 dark:text-gray-300 text-sm">
+              <li class="flex items-start gap-2">
+                <span class="text-green-600 dark:text-green-400 mt-1">•</span>
+                <span>Implementing metadata-driven validation rules</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-green-600 dark:text-green-400 mt-1">•</span>
+                <span>Building data profiling and anomaly detection</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-green-600 dark:text-green-400 mt-1">•</span>
+                <span>Creating quality dashboards and SLA monitors</span>
+              </li>
+            </ul>
           </div>
 
           <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-gray-100">Data Quality</h3>
+            <h3 class="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100 flex items-center gap-2">
+              <svg class="w-5 h-5 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              Schema & Logic Review
+            </h3>
+            <ul class="space-y-2 text-gray-700 dark:text-gray-300 text-sm">
+              <li class="flex items-start gap-2">
+                <span class="text-orange-600 dark:text-orange-400 mt-1">•</span>
+                <span>Evaluating schema changes for downstream impact</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-orange-600 dark:text-orange-400 mt-1">•</span>
+                <span>Reviewing transformation logic for correctness</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-orange-600 dark:text-orange-400 mt-1">•</span>
+                <span>Tracking data lineage and dependency chains</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Technical Depth -->
+      <section>
+        <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-gray-100 flex items-center gap-3">
+          <svg class="w-8 h-8 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          Technical Stack
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Core Languages -->
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border-l-4 border-blue-600 dark:border-blue-400 shadow-md">
+            <div class="flex items-center gap-2 mb-4">
+              <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Languages & Databases</h3>
+            </div>
             <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 rounded-full text-sm">Pytest-BDD</span>
-              <span class="px-3 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 rounded-full text-sm">Great Expectations</span>
-              <span class="px-3 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 rounded-full text-sm">SQLAlchemy</span>
-              <span class="px-3 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 rounded-full text-sm">Jenkins</span>
+              <span class="px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-md text-sm font-medium">Python</span>
+              <span class="px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-md text-sm font-medium">SQL</span>
+              <span class="px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-md text-sm font-medium">Snowflake</span>
+              <span class="px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-md text-sm font-medium">PostgreSQL</span>
+            </div>
+          </div>
+
+          <!-- Data Engineering -->
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border-l-4 border-purple-600 dark:border-purple-400 shadow-md">
+            <div class="flex items-center gap-2 mb-4">
+              <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+              </svg>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Data Engineering</h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-md text-sm font-medium">dbt</span>
+              <span class="px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-md text-sm font-medium">Kafka</span>
+              <span class="px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-md text-sm font-medium">Airflow</span>
+              <span class="px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-md text-sm font-medium">PySpark</span>
+            </div>
+          </div>
+
+          <!-- Quality & Testing -->
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border-l-4 border-green-600 dark:border-green-400 shadow-md">
+            <div class="flex items-center gap-2 mb-4">
+              <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Quality & Testing</h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-md text-sm font-medium">Pytest-BDD</span>
+              <span class="px-3 py-1.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-md text-sm font-medium">Great Expectations</span>
+              <span class="px-3 py-1.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-md text-sm font-medium">dbt tests</span>
+              <span class="px-3 py-1.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-md text-sm font-medium">SQLAlchemy</span>
+            </div>
+          </div>
+
+          <!-- DevOps & Cloud -->
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border-l-4 border-orange-600 dark:border-orange-400 shadow-md">
+            <div class="flex items-center gap-2 mb-4">
+              <svg class="w-5 h-5 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+              </svg>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">DevOps & Cloud</h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-md text-sm font-medium">AWS</span>
+              <span class="px-3 py-1.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-md text-sm font-medium">Docker</span>
+              <span class="px-3 py-1.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-md text-sm font-medium">GitHub Actions</span>
+              <span class="px-3 py-1.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-md text-sm font-medium">Jenkins</span>
             </div>
           </div>
         </div>
-      </div>
+
+        <!-- Analytics & Visualization -->
+        <div class="mt-6 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-900/50 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+          <div class="flex items-center gap-2 mb-4">
+            <svg class="w-5 h-5 text-gray-700 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+            </svg>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Analytics & Visualization</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md text-sm font-medium">Streamlit</span>
+            <span class="px-3 py-1.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md text-sm font-medium">Power BI</span>
+            <span class="px-3 py-1.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md text-sm font-medium">Plotly</span>
+            <span class="px-3 py-1.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md text-sm font-medium">Pandas</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Side Projects -->
+      <section>
+        <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-gray-100 flex items-center gap-3">
+          <svg class="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          What I Build
+        </h2>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 mb-6">
+          <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+            Outside of work, I build production-grade side projects to explore data engineering patterns I don't get to use daily. My projects focus on unified Lambda architectures, metadata-driven frameworks, and proving that batch and streaming pipelines can share the same validation logic without code duplication.
+          </p>
+          <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+            These aren't toy projects—they're designed to demonstrate real engineering challenges: handling late-arriving data, maintaining SCD Type 2 history, enforcing data quality at scale, and building dashboards that show both the data and the quality metrics behind it.
+          </p>
+        </div>
+
+        <div class="flex gap-4">
+          <a
+            href="/portfolio/projects"
+            class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors inline-flex items-center gap-2"
+          >
+            View Projects
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+          <a
+            href="/portfolio/blog"
+            class="px-6 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg font-semibold border-2 border-gray-200 dark:border-gray-600 hover:border-blue-500 dark:hover:border-blue-500 transition-all inline-flex items-center gap-2"
+          >
+            Read Case Studies
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </a>
+        </div>
+      </section>
 
       <!-- Career Direction -->
       <div>
