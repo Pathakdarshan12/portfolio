@@ -37,7 +37,18 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <meta property="twitter:title" content={title} />
   <meta property="twitter:description" content={description} />
 
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="/portfolio/icons/icon-light.ico" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/x-icon" href="/portfolio/icons/icon-dark.ico" media="(prefers-color-scheme: dark)" />
+
+  <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JHMB9WLXFY"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-JHMB9WLXFY');
+    </script>
 
   <script is:inline>
     const theme = (() => {
