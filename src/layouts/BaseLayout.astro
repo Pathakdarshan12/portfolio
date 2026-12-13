@@ -11,8 +11,11 @@ interface Props {
   type?: 'website' | 'article';
 }
 
-const { title, description, image = '/og-default.jpg', pubDate, type = 'website' } = Astro.props;
+const { title, description, image, pubDate, type = 'website' } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const base = import.meta.env.BASE_URL;
+// `image` is a root-relative path (e.g. from getImage(), already including the base) or an absolute URL.
+const ogImage = image ? new URL(image, Astro.site).href : undefined;
 ---
 
 <!DOCTYPE html>
@@ -36,13 +39,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <meta property="twitter:url" content={canonicalURL} />
   <meta property="twitter:title" content={title} />
   <meta property="twitter:description" content={description} />
+  {ogImage && <meta property="og:image" content={ogImage} />}
+  {ogImage && <meta property="twitter:image" content={ogImage} />}
 
-  <link rel="icon" type="image/x-icon" href="/portfolio/icons/icon-light.ico" media="(prefers-color-scheme: light)" />
-  <link rel="icon" type="image/x-icon" href="/portfolio/icons/icon-dark.ico" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/x-icon" href={`${base}icons/icon-light.ico`} media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/x-icon" href={`${base}icons/icon-dark.ico`} media="(prefers-color-scheme: dark)" />
 
   <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JHMB9WLXFY"></script>
-    <script>
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-JHMB9WLXFY"></script>
+    <script is:inline>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());

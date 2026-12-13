@@ -12,6 +12,11 @@
   }
 }
 
+/* Keep anchored headings clear of the sticky header */
+.prose :is(h1, h2, h3, h4) {
+  scroll-margin-top: 5rem;
+}
+
 /* Core typography */
 .prose {
   @apply text-gray-900 dark:text-gray-100;

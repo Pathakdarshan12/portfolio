@@ -1,28 +1,36 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import { getImage } from 'astro:assets';
 import BlogLayout from '../../layouts/BlogLayout.astro';
+import { calculateReadingTime } from '../../utils/readingTime';
+import { formatDate } from '../../utils/formatDate';
+import { generateTOC } from '../../utils/generateTOC';
 
 export async function getStaticPaths() {
-  const blogEntries = await getCollection('blog', ({ data }) => {
-    return data.draft !== true;
-  });
+  const blogEntries = await getCollection('blog', ({ data }) => !data.draft);
 
   return blogEntries.map(entry => ({
-    params: { slug: entry.slug },
+    params: { slug: entry.id },
     props: { entry },
   }));
 }
 
 const { entry } = Astro.props;
-const { Content, headings } = await entry.render();
-const readingTime = Math.ceil(entry.body.split(/\s+/).length / 200);
+const { Content, headings } = await render(entry);
+const tocHeadings = generateTOC(headings);
+const readingTime = calculateReadingTime(entry.body ?? '');
 const base = import.meta.env.BASE_URL;
+
+// Social preview image: a 1200px-wide PNG copy of the cover image
+const ogImage = entry.data.image
+  ? (await getImage({ src: entry.data.image, width: 1200, format: 'png' })).src
+  : undefined;
 
 // Get related posts (same tags)
 const allPosts = await getCollection('blog', ({ data }) => !data.draft);
 const relatedPosts = allPosts
   .filter(post =>
-    post.slug !== entry.slug &&
+    post.id !== entry.id &&
     post.data.tags.some(tag => entry.data.tags.includes(tag))
   )
   .slice(0, 3);
@@ -32,7 +40,7 @@ const relatedPosts = allPosts
   title={entry.data.title}
   description={entry.data.description}
   pubDate={entry.data.pubDate}
-  image={entry.data.image}
+  image={ogImage}
 >
   <article class="max-w-4xl mx-auto px-4 py-8 md:py-12">
     <!-- Breadcrumb Navigation -->
@@ -77,11 +85,7 @@ const relatedPosts = allPosts
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <time datetime={entry.data.pubDate.toISOString()}>
-            {entry.data.pubDate.toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}
+            {formatDate(entry.data.pubDate)}
           </time>
         </div>
         <div class="flex items-center gap-2">
@@ -100,7 +104,7 @@ const relatedPosts = allPosts
     </header>
 
     <!-- Table of Contents (Collapsible) -->
-    {headings && headings.length > 0 && (
+    {tocHeadings.length > 0 && (
       <aside class="mb-12 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-xl border border-blue-200 dark:border-blue-900/30 overflow-hidden shadow-sm">
         <button
           id="toc-toggle"
@@ -130,7 +134,7 @@ const relatedPosts = allPosts
           class="px-6 pb-6 space-y-2 transition-all duration-300"
           style="max-height: 1000px; opacity: 1;"
         >
-          {headings.filter((h: any) => h.depth <= 3).map((heading: any) => (
+          {tocHeadings.map(heading => (
             <a
               href={`#${heading.slug}`}
               class={`block hover:text-blue-600 dark:hover:text-blue-400 transition-colors ${
@@ -146,24 +150,7 @@ const relatedPosts = allPosts
     )}
 
     <!-- Article Content with Enhanced Styling -->
-    <div class="prose prose-lg dark:prose-invert max-w-none
-      prose-headings:scroll-mt-20
-      prose-a:text-blue-600 dark:prose-a:text-blue-400
-      prose-a:no-underline prose-a:font-medium
-      hover:prose-a:underline
-      prose-code:text-pink-600 dark:prose-code:text-pink-400
-      prose-code:bg-gray-100 dark:prose-code:bg-gray-800
-      prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
-      prose-code:before:content-[''] prose-code:after:content-['']
-      prose-pre:bg-gray-900 dark:prose-pre:bg-gray-950
-      prose-pre:border prose-pre:border-gray-800
-      prose-img:rounded-xl prose-img:shadow-lg
-      prose-blockquote:border-l-4 prose-blockquote:border-blue-600
-      prose-blockquote:bg-blue-50 dark:prose-blockquote:bg-blue-950/20
-      prose-blockquote:rounded-r-lg prose-blockquote:py-2
-      prose-strong:text-gray-900 dark:prose-strong:text-gray-100
-      prose-li:marker:text-gray-600 dark:prose-li:marker:text-gray-400
-    ">
+    <div class="prose max-w-none">
       <Content />
     </div>
 
@@ -217,7 +204,7 @@ const relatedPosts = allPosts
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           {relatedPosts.map(post => (
             <article class="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 transition-all overflow-hidden shadow-sm hover:shadow-lg">
-              <a href={`${base}blog/${post.slug}`} class="block p-6">
+              <a href={`${base}blog/${post.id}`} class="block p-6">
                 <div class="flex items-center gap-2 mb-3">
                   {post.data.tags.slice(0, 1).map(tag => (
                     <span class="px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full">

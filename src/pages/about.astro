@@ -252,7 +252,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
         <div class="flex gap-4">
           <a
-            href="/portfolio/projects"
+            href={`${import.meta.env.BASE_URL}projects`}
             class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors inline-flex items-center gap-2"
           >
             View Projects
@@ -261,7 +261,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             </svg>
           </a>
           <a
-            href="/portfolio/blog"
+            href={`${import.meta.env.BASE_URL}blog`}
             class="px-6 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg font-semibold border-2 border-gray-200 dark:border-gray-600 hover:border-blue-500 dark:hover:border-blue-500 transition-all inline-flex items-center gap-2"
           >
             Read Blogs

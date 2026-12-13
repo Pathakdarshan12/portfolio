@@ -1,7 +1,8 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
+import type { APIContext } from 'astro';
 
-export async function GET(context) {
+export async function GET(context: APIContext) {
   const posts = (await getCollection('blog', ({ data }) => !data.draft))
     .sort(
       (a, b) =>
@@ -10,14 +11,14 @@ export async function GET(context) {
     );
 
   return rss({
-    title: 'My Blog',
-    description: 'A personal technical blog',
-    site: context.site,
+    title: 'Darshan Pathak | Blog',
+    description: 'Writing on data engineering, data quality and analytics platforms',
+    site: context.site!,
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,
       description: post.data.description,
-      link: `/blog/${post.slug}`,
+      link: `${import.meta.env.BASE_URL}blog/${post.id}/`,
     })),
   });
 }
