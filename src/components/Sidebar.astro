@@ -3,7 +3,7 @@
 import { Image } from 'astro:assets';
 import Icon from './ui/Icon.astro';
 import photo from '../assets/images/profile.png';
-import { profile, techStack, focusAreas } from '../data/profile';
+import { profile, techStack } from '../data/profile';
 
 const links = [
   { href: profile.social.github, icon: 'github', label: 'GitHub' },
@@ -29,9 +29,14 @@ const links = [
 
     <ul class="min-w-0 space-y-2 font-mono text-[13px] lg:mt-6 lg:space-y-2.5" role="list">
       <li>
-        <a href={`mailto:${profile.email}`} class="flex items-center gap-2.5 text-ink hover:text-gold">
-          <Icon name="mail" size={16} class="text-ink-muted" /> <span class="truncate text-[12px]">{profile.email}</span>
-        </a>
+        <span class="flex items-center gap-2.5">
+          <a href={`mailto:${profile.email}`} class="flex items-center gap-2.5 text-ink hover:text-gold" title={profile.email}>
+            <Icon name="mail" size={16} class="text-ink-muted" /> Email
+          </a>
+          <button type="button" class="copy-email inline-flex h-7 items-center gap-1.5 rounded-sm border border-line px-2 text-[11px] text-ink-muted hover:border-line-strong hover:text-ink" data-copy={profile.email} aria-label="Copy email address">
+            <Icon name="copy" size={12} /><span class="copy-email-label" aria-live="polite">copy</span>
+          </button>
+        </span>
       </li>
       <li class="flex items-center gap-2.5"><Icon name="pin" size={16} class="text-ink-muted" /> {profile.location}</li>
       <li class="flex items-start gap-2.5">
@@ -41,7 +46,7 @@ const links = [
     </ul>
   </div>
 
-  <!-- Tech stack and focus areas: desktop rail only -->
+  <!-- Tech stack: desktop rail only -->
   <div class="hidden lg:block">
     <hr class="my-5 border-line" />
 
@@ -49,26 +54,19 @@ const links = [
     <ul class="flex flex-wrap gap-2" role="list">
       {techStack.map((t) => <li class="chip">{t}</li>)}
     </ul>
-
-    <hr class="my-5 border-line" />
-
-    <h2 class="mb-3 font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">Focus areas</h2>
-    <ul class="space-y-2 font-mono text-[13px]" role="list">
-      {focusAreas.map((f) => (
-        <li class="flex items-center gap-2.5"><Icon name="folder" size={16} class="text-gold" /> {f}</li>
-      ))}
-    </ul>
   </div>
 
   <hr class="my-4 border-line lg:my-5" />
 
   <div class="flex items-center justify-between gap-3 lg:block">
     <h2 class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted lg:mb-3">Connect</h2>
-    <ul class="flex gap-2 lg:gap-3" role="list">
+    <ul class="flex gap-2 lg:flex-col lg:gap-1" role="list">
       {links.map((l) => (
         <li>
-          <a href={l.href} target="_blank" rel="noopener noreferrer" class="btn-icon h-11 w-11" aria-label={`${l.label} (opens in new tab)`}>
-            <Icon name={l.icon} size={18} />
+          <a href={l.href} target="_blank" rel="noopener noreferrer" class="flex h-11 w-11 items-center justify-center gap-2.5 rounded border border-line font-mono text-[13px] text-ink hover:border-line-strong hover:text-gold lg:h-8 lg:w-auto lg:justify-start lg:border-0" title={l.label} aria-label={`${l.label} (opens in new tab)`}>
+            <Icon name={l.icon} size={16} class="text-ink-muted" />
+            <span class="hidden lg:inline">{l.label}</span>
+            <span class="hidden text-ink-faint lg:inline" aria-hidden="true">↗</span>
           </a>
         </li>
       ))}
@@ -84,19 +82,36 @@ const links = [
     position: absolute;
     width: 14px;
     height: 14px;
-    border-color: rgb(var(--text-muted));
+    z-index: 1;
     pointer-events: none;
   }
   .frame::before {
-    top: -6px;
-    left: -6px;
-    border-top: 1.5px solid;
-    border-left: 1.5px solid;
+    top: 0;
+    left: 0;
+    border-top: 2px solid rgb(var(--text));
+    border-left: 2px solid rgb(var(--text));
+    border-top-left-radius: 2px;
   }
   .frame::after {
-    bottom: -6px;
-    right: -6px;
-    border-bottom: 1.5px solid;
-    border-right: 1.5px solid;
+    bottom: 0;
+    right: 0;
+    border-bottom: 2px solid rgb(var(--text));
+    border-right: 2px solid rgb(var(--text));
+    border-bottom-right-radius: 2px;
   }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-email').forEach((btn) => {
+    const label = btn.querySelector('.copy-email-label')!;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        label.textContent = 'copied';
+      } catch {
+        label.textContent = 'copy failed';
+      }
+      setTimeout(() => (label.textContent = 'copy'), 1600);
+    });
+  });
+</script>

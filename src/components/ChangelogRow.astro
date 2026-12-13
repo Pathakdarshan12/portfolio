@@ -22,12 +22,12 @@ const minutes = calculateReadingTime(post.body ?? '');
 <li>
   <a
     href={`${base}blog/${post.id}`}
-    class="group grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1.5 px-4 py-4 transition-colors duration-fast hover:bg-surface-2 md:grid-cols-[72px_96px_150px_1fr_64px]"
+    class="group grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1.5 px-4 py-4 transition-colors duration-fast hover:bg-surface-2 md:grid-cols-[72px_96px_190px_1fr_64px]"
   >
     <span class="font-mono text-[13px] text-bronze">{hash}</span>
     <time datetime={iso} class="font-mono text-[13px] tabular-nums text-ink-muted">{iso}</time>
     <span class="col-span-2 md:col-span-1">
-      <span class="inline-flex h-6 items-center rounded-sm border border-line px-2 font-mono text-[11px] uppercase tracking-[0.04em] text-ink-muted">{post.data.tags[0]}</span>
+      <span class="inline-flex h-6 items-center rounded-sm border border-line px-2 font-mono text-[11px] uppercase tracking-[0.04em] text-ink-muted">{post.data.category}</span>
     </span>
     <span class="col-span-2 md:col-span-1">
       <span class="block text-[15px] font-medium group-hover:underline">{post.data.title}</span>

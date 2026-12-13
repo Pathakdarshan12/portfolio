@@ -1,5 +1,5 @@
 ---
-// Right rail panels (spec §3.4): run summary, stack, on this page, links.
+// Right rail panels (spec §3.4): on this page, run summary, stack, links.
 // `toc` is false when the page shows the TOC elsewhere (the mobile summary).
 import Icon from '../ui/Icon.astro';
 
@@ -15,35 +15,6 @@ const head = 'border-b border-line px-4 py-2.5 font-mono text-[11px] uppercase t
 ---
 
 <div class="space-y-4">
-  <section class="panel" aria-label="Run summary">
-    <h2 class={head}>Run summary</h2>
-    <dl class="divide-y divide-line px-4">
-      {runSummary.map((r) => (
-        <div class="flex items-baseline justify-between gap-4 py-2 font-mono text-[12px]">
-          <dt class="shrink-0 text-ink-muted">{r.k}</dt>
-          <dd class="text-right text-ink">{r.v}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-
-  <section class="panel" aria-label="Stack">
-    <h2 class={head}>Stack</h2>
-    <div class="divide-y divide-line">
-      {stack.map((g, i) => (
-        <details class="group" open={i === 0}>
-          <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 font-mono text-[12px] text-ink [&::-webkit-details-marker]:hidden">
-            <span>{g.name} <span class="text-ink-faint">· {g.items.length}</span></span>
-            <Icon name="chevron-down" size={14} class="text-ink-muted transition-transform group-open:rotate-180" />
-          </summary>
-          <ul class="flex flex-wrap gap-1.5 px-4 pb-3" role="list">
-            {g.items.map((t) => <li class="inline-flex h-6 items-center rounded-sm border border-line px-2 font-mono text-[11px] text-ink-muted">{t}</li>)}
-          </ul>
-        </details>
-      ))}
-    </div>
-  </section>
-
   {toc && (
     <nav class="panel" aria-label="On this page">
       <h2 class={head}>On this page</h2>
@@ -62,6 +33,35 @@ const head = 'border-b border-line px-4 py-2.5 font-mono text-[11px] uppercase t
       </div>
     </nav>
   )}
+
+  <section class="panel" aria-label="Run summary">
+    <h2 class={head}>Run summary</h2>
+    <dl class="divide-y divide-line px-4">
+      {runSummary.map((r) => (
+        <div class="flex items-baseline justify-between gap-4 py-2 font-mono text-[12px]">
+          <dt class="shrink-0 text-ink-muted">{r.k}</dt>
+          <dd class="text-right text-ink">{r.v}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="panel" aria-label="Stack">
+    <h2 class={head}>Stack</h2>
+    <div class="divide-y divide-line">
+      {stack.map((g) => (
+        <details class="group">
+          <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 font-mono text-[12px] text-ink [&::-webkit-details-marker]:hidden">
+            <span>{g.name} <span class="text-ink-faint">· {g.items.length}</span></span>
+            <Icon name="chevron-down" size={14} class="text-ink-muted transition-transform group-open:rotate-180" />
+          </summary>
+          <ul class="flex flex-wrap gap-1.5 px-4 pb-3" role="list">
+            {g.items.map((t) => <li class="inline-flex h-6 items-center rounded-sm border border-line px-2 font-mono text-[11px] text-ink-muted">{t}</li>)}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </section>
 
   {links.length > 0 && (
     <section class="panel" aria-label="Links">

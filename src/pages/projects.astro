@@ -9,6 +9,7 @@ import { projects, alsoBuilt, statusMeta } from '../data/profile';
 
 const domains = [...new Set(projects.map((p) => p.domain))];
 const lineage = portfolioLineage(projects, (slug) => `${import.meta.env.BASE_URL}projects/${slug}`);
+const tools = [...new Set(projects.flatMap((p) => p.stack))];
 const byDate = [...projects].sort((a, b) => b.date.localeCompare(a.date));
 const glyph = { prod: '✓', personal: '●', synthetic: '○', wip: '!' } as const;
 ---
@@ -24,10 +25,10 @@ const glyph = { prod: '✓', personal: '●', synthetic: '○', wip: '!' } as co
     </div>
 
     <div class="flex flex-wrap items-center gap-4">
-      <!-- View toggle: Graph | List (state kept in ?view=) -->
+      <!-- View toggle: Cards | List (state kept in ?view=) -->
       <div class="inline-flex rounded border border-line p-0.5" role="group" aria-label="View">
         <button type="button" data-view="graph" class="view-btn inline-flex h-9 items-center gap-2 rounded-sm px-3 font-mono text-[13px]" aria-pressed="true">
-          <Icon name="lineage" size={16} /> Graph
+          <Icon name="box" size={16} /> Cards
         </button>
         <button type="button" data-view="list" class="view-btn inline-flex h-9 items-center gap-2 rounded-sm px-3 font-mono text-[13px]" aria-pressed="false">
           <Icon name="list" size={16} /> List
@@ -44,37 +45,44 @@ const glyph = { prod: '✓', personal: '●', synthetic: '○', wip: '!' } as co
     </div>
   </header>
 
-  <!-- Graph view -->
+  <!-- Card view -->
   <div data-panel="graph" class="mt-6 space-y-6">
     <div class="grid gap-6 xl:grid-cols-2">
       {projects.map((p) => <ProjectCard project={p} />)}
     </div>
 
-    <section class="panel reveal" aria-labelledby="lineage-title">
-      <div class="panel-header flex-wrap">
-        <h2 id="lineage-title" class="flex items-center gap-3"><Icon name="lineage" size={18} class="text-gold" /> Project lineage</h2>
+    <details class="panel group">
+      <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-mono text-[15px] [&::-webkit-details-marker]:hidden">
+        <Icon name="chevron" size={18} class="text-ink-muted transition-transform group-open:rotate-90" />
+        Project lineage <span class="text-ink-muted">· sources → projects → outputs</span>
+      </summary>
+      <div class="border-t border-line px-4 py-3">
         <ul class="flex flex-wrap items-center gap-4 font-mono text-[11px] normal-case tracking-normal text-ink-muted" role="list" aria-label="Legend">
-          <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-bronze"></span> Source / Input</li>
-          <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-silver"></span> Transform / Model</li>
-          <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-gold"></span> Project / Output</li>
+          <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-bronze"></span> Source</li>
+          <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-silver"></span> Project</li>
+          <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-gold"></span> Output</li>
         </ul>
       </div>
       <div class="canvas-grid overflow-x-auto p-4">
-        <div class="sm:min-w-[720px]">
-          <Lineage diagram={lineage} label="How the projects connect: data sources feed each project, projects use shared core technologies, which serve analytics and reporting" />
+        <div class="mx-auto max-w-[1100px] sm:min-w-[640px]">
+          <Lineage diagram={lineage} label="How the projects connect: data sources feed each project, and each project serves its outputs" />
         </div>
       </div>
-      <p class="hidden border-t border-line px-4 py-2.5 font-mono text-xs text-ink-muted sm:block">Hover a node to trace its lineage. Select a project to jump to its card.</p>
-    </section>
+      <div class="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
+        <span class="mr-1 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">Tools</span>
+        {tools.map((t) => <span class="chip">{t}</span>)}
+      </div>
+      <p class="hidden border-t border-line px-4 py-2.5 font-mono text-xs text-ink-muted sm:block">Hover a node to trace its lineage. Select a project to open its details.</p>
+    </details>
   </div>
 
   <!-- List view: run log -->
-  <section data-panel="list" class="panel mt-6 hidden" aria-label="Projects as a run log">
-    <div class="panel-header"><span class="flex items-center gap-3"><Icon name="terminal" size={18} class="text-gold" /> Run log</span></div>
+  <section data-panel="list" class="panel mt-6 hidden" aria-label="Projects, newest first">
+    <div class="panel-header"><span class="flex items-center gap-3"><Icon name="list" size={18} class="text-ink-muted" /> All projects</span></div>
     <ul class="divide-y divide-line" role="list">
       {byDate.map((p) => (
         <li class="project" data-domain={p.domain}>
-          <a href={`#${p.slug}`} data-to-graph class="group grid grid-cols-[24px_1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 font-mono text-[13px] hover:bg-surface-2 md:grid-cols-[24px_220px_200px_1fr_110px_16px]">
+          <a href={`${import.meta.env.BASE_URL}projects/${p.slug}`} class="group grid grid-cols-[24px_1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 font-mono text-[13px] hover:bg-surface-2 md:grid-cols-[24px_220px_200px_1fr_110px_16px]">
             <span class:list={[p.status === 'prod' ? 'text-success' : 'text-silver']} aria-hidden="true">{glyph[p.status]}</span>
             <span class="font-medium text-ink group-hover:underline">{p.name}</span>
             <span class="hidden md:block"><StatusChip tone={statusMeta[p.status].tone} label={p.domain} glyph="" /></span>
@@ -96,10 +104,10 @@ const glyph = { prod: '✓', personal: '●', synthetic: '○', wip: '!' } as co
       </summary>
       <ul class="divide-y divide-line border-t border-line" role="list">
         {alsoBuilt.map((a) => (
-          <li class="flex flex-wrap items-center gap-3 px-5 py-3 font-mono text-[13px]">
-            <StatusChip tone="bronze" label={a.kind} glyph="" />
-            {a.url ? <a href={a.url} target="_blank" rel="noopener noreferrer" class="hover:underline">{a.name} ↗</a> : <span>{a.name}</span>}
-            <span class="text-ink-muted">{a.summary}</span>
+          <li class="grid items-baseline gap-x-4 gap-y-1.5 px-5 py-3.5 md:grid-cols-[90px_minmax(0,2fr)_minmax(0,3fr)]">
+            <span><StatusChip tone="silver" label={a.kind} glyph="" /></span>
+            {a.url ? <a href={a.url} target="_blank" rel="noopener noreferrer" class="text-[15px] font-medium hover:underline">{a.name} <span aria-hidden="true" class="text-ink-muted">↗</span></a> : <span class="text-[15px] font-medium">{a.name}</span>}
+            <span class="text-[14px] leading-6 text-ink-muted">{a.summary}</span>
           </li>
         ))}
       </ul>
@@ -147,8 +155,6 @@ const glyph = { prod: '✓', personal: '●', synthetic: '○', wip: '!' } as co
 
   viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view!)));
   domainBtns.forEach((b) => b.addEventListener('click', () => setDomain(b.dataset.domain!)));
-  // List rows link to the card in graph view
-  document.querySelectorAll('[data-to-graph]').forEach((a) => a.addEventListener('click', () => setView('graph')));
 
   setView(params.get('view') === 'list' ? 'list' : 'graph', false);
 </script>

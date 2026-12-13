@@ -67,52 +67,46 @@ export function projectPipeline(p: Project['pipeline']): Diagram {
 }
 
 /**
- * Cross-project lineage: sources -> projects -> core tech -> analytics.
- * Edges come from each project's sources and stack, so adding a project
- * to data/profile.ts updates the graph.
+ * Cross-project lineage: sources -> projects -> outputs, built from each project's
+ * `pipeline`, so adding a project to data/profile.ts updates the graph.
  */
 export function portfolioLineage(projects: Project[], hrefFor: (slug: string) => string): Diagram {
-  const TECH = ['Snowflake', 'dbt', 'Python', 'PySpark'];
-  const W = 960;
-  const rowH = 46;
-  const gap = 12;
-  const rows = Math.max(projects.length, TECH.length);
-  const H = rows * rowH + (rows - 1) * gap + 16;
+  const W = 900;
+  const h = 52;
+  const gap = 22;
+
+  // Same label + sub in two projects = one shared node
+  const uniq = (key: 'sources' | 'outputs') => {
+    const found = new Map<string, Project['pipeline']['sources'][number]>();
+    projects.forEach((p) => p.pipeline[key].forEach((n) => found.set(`${n.label}|${n.sub}`, n)));
+    return [...found];
+  };
+  const sources = uniq('sources');
+  const outputs = uniq('outputs');
+  const rows = Math.max(sources.length, projects.length, outputs.length);
+  const H = rows * h + (rows - 1) * gap + 16;
   const cy = H / 2;
 
   const nodes: DiagramNode[] = [];
   const edges: DiagramEdge[] = [];
 
-  const streaming = projects.some((p) => p.pipeline.sources.some((s) => /kafka|stream/i.test(s.label + s.sub)));
-  const sources = [
-    ...(streaming ? [{ id: 'src-stream', label: 'External Events', sub: 'Kafka', icon: 'database' }] : []),
-    { id: 'src-batch', label: 'Batch Data', sub: 'Files / DB', icon: 'file' },
-  ];
-  stack(sources.length, rowH + 6, 28, cy).forEach((y, i) =>
-    nodes.push({ ...sources[i], x: 2, y, w: 176, h: rowH + 6, layer: 'bronze' })
-  );
-
-  stack(projects.length, rowH + 6, gap, cy).forEach((y, i) => {
+  stack(sources.length, h, gap, cy).forEach((y, i) => {
+    const [id, n] = sources[i];
+    nodes.push({ id: `s-${id}`, x: 2, y, w: 190, h, label: n.label, sub: n.sub, icon: n.icon, layer: 'bronze' });
+  });
+  stack(projects.length, h, gap * 2, cy).forEach((y, i) => {
     const p = projects[i];
     nodes.push({
-      id: `p-${p.slug}`, x: 236, y, w: 252, h: rowH + 6, label: p.name, sub: p.specs[1]?.value,
-      icon: p.pipeline.transform.icon, layer: 'gold', href: hrefFor(p.slug), selected: i === 0,
+      id: `p-${p.slug}`, x: 310, y, w: 280, h, label: p.name, sub: p.tagline,
+      icon: p.pipeline.transform.icon, layer: 'silver', href: hrefFor(p.slug),
     });
-    const isStream = p.pipeline.sources.some((s) => /kafka|stream/i.test(s.label + s.sub));
-    if (isStream) edges.push(['src-stream', `p-${p.slug}`]);
-    edges.push(['src-batch', `p-${p.slug}`]);
+    p.pipeline.sources.forEach((n) => edges.push([`s-${n.label}|${n.sub}`, `p-${p.slug}`]));
+    p.pipeline.outputs.forEach((n) => edges.push([`p-${p.slug}`, `o-${n.label}|${n.sub}`]));
   });
-
-  const usedTech = TECH.filter((t) => projects.some((p) => p.stack.includes(t)));
-  const techIcon: Record<string, string> = { Snowflake: 'snowflake', dbt: 'layers', Python: 'code', PySpark: 'zap' };
-  stack(usedTech.length, rowH - 6, gap, cy).forEach((y, i) => {
-    const t = usedTech[i];
-    nodes.push({ id: `t-${t}`, x: 548, y, w: 150, h: rowH - 6, label: t, icon: techIcon[t], layer: 'silver' });
-    projects.filter((p) => p.stack.includes(t)).forEach((p) => edges.push([`p-${p.slug}`, `t-${t}`]));
-    edges.push([`t-${t}`, 'out']);
+  stack(outputs.length, h, gap, cy).forEach((y, i) => {
+    const [id, n] = outputs[i];
+    nodes.push({ id: `o-${id}`, x: W - 192, y, w: 190, h, label: n.label, sub: n.sub, icon: n.icon, layer: 'gold' });
   });
-
-  nodes.push({ id: 'out', x: W - 228, y: cy - 28, w: 226, h: 56, label: 'Analytics & Reporting', sub: 'Power BI', icon: 'chart', layer: 'gold' });
 
   return { width: W, height: H, nodes, edges };
 }

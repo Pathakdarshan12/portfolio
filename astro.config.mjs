@@ -6,6 +6,8 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://Pathakdarshan12.github.io/portfolio/',
   base: '/portfolio/',
+  // Case studies were merged into the project pages; keep old links working
+  redirects: { '/case-studies': '/portfolio/projects' },
   integrations: [
     mdx(),
     tailwind({

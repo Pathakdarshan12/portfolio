@@ -8,7 +8,7 @@ import Lineage from '../components/Lineage.astro';
 import Icon from '../components/ui/Icon.astro';
 import StatusChip from '../components/ui/StatusChip.astro';
 import type { Diagram } from '../lib/diagram';
-import { profile, projects, runLog, areasOfWork, statusMeta } from '../data/profile';
+import { profile, projects, areasOfWork, statusMeta } from '../data/profile';
 
 const base = import.meta.env.BASE_URL;
 
@@ -18,51 +18,47 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
 
 const featured = projects[0];
 
-// Featured platform diagram: Lambda architecture of the first project
+// Featured platform diagram: Lambda architecture of the first project (matches its repo)
 const platform: Diagram = {
-  width: 780,
+  width: 900,
   height: 140,
   nodes: [
-    { id: 'stream', x: 2, y: 8, w: 150, h: 52, label: 'Streaming', sub: 'Kafka', icon: 'workflow', layer: 'bronze' },
-    { id: 'batch', x: 2, y: 80, w: 150, h: 52, label: 'Batch', sub: 'Files / DB', icon: 'file', layer: 'bronze' },
-    { id: 'transform', x: 208, y: 44, w: 160, h: 52, label: 'Transform', sub: 'PySpark / dbt', icon: 'code', layer: 'silver' },
-    { id: 'warehouse', x: 412, y: 44, w: 156, h: 52, label: 'Warehouse', sub: 'Snowflake', icon: 'snowflake', layer: 'silver' },
-    { id: 'analytics', x: 626, y: 8, w: 152, h: 52, label: 'Analytics', sub: 'Power BI', icon: 'chart', layer: 'gold', href: `${base}case-studies#${featured.slug}` },
-    { id: 'ml', x: 626, y: 80, w: 152, h: 52, label: 'ML / DS', sub: 'Models', icon: 'box', layer: 'gold' },
+    { id: 'stream', x: 2, y: 8, w: 168, h: 52, label: 'Streaming', sub: 'Kafka', icon: 'workflow', layer: 'bronze' },
+    { id: 'batch', x: 2, y: 80, w: 168, h: 52, label: 'Batch', sub: 'CSV files', icon: 'file', layer: 'bronze' },
+    { id: 'engine', x: 224, y: 44, w: 180, h: 52, label: 'ETL engine', sub: 'stored procs', icon: 'code', layer: 'silver' },
+    { id: 'warehouse', x: 458, y: 44, w: 180, h: 52, label: 'Snowflake', sub: 'SCD2 history', icon: 'snowflake', layer: 'silver' },
+    { id: 'marts', x: 692, y: 8, w: 206, h: 52, label: 'Analytics marts', sub: '20 views', icon: 'table', layer: 'gold', href: `${base}projects/${featured.slug}` },
+    { id: 'dash', x: 692, y: 80, w: 206, h: 52, label: 'Dashboard', sub: 'Streamlit', icon: 'chart', layer: 'gold', href: `${base}projects/${featured.slug}#observability` },
   ],
   edges: [
-    ['stream', 'transform'],
-    ['batch', 'transform'],
-    ['transform', 'warehouse'],
-    ['warehouse', 'analytics'],
-    ['warehouse', 'ml'],
+    ['stream', 'engine'],
+    ['batch', 'engine'],
+    ['engine', 'warehouse'],
+    ['warehouse', 'marts'],
+    ['warehouse', 'dash'],
   ],
 };
 
-const stages = ['Ingest', 'Transform', 'Test (dbt)', 'Load', 'Serve'];
+const stages = ['Ingest', 'Validate', 'Merge', 'Version (SCD2)', 'Serve'];
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
 ---
 
 <BaseLayout
   title="Data Engineer & Analytics Engineer"
-  description="Darshan Pathak designs, builds and operates reliable data systems: data engineering, data quality and analytics engineering with Snowflake, dbt, Kafka and PySpark."
+  description="Darshan Pathak designs, builds and operates reliable data systems: data engineering, data quality and analytics engineering with Snowflake, dbt, Kafka and Python."
 >
   <div class="space-y-6">
     <!-- Hero: headline + query console -->
     <section class="grid items-start gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <div class="pt-2">
         <p class="eyebrow">// [01] About — the person behind the pipelines</p>
-        <h1 class="mt-3 font-display text-[40px] font-bold leading-[44px] tracking-[-0.02em] md:text-[56px] md:leading-[60px]">
-          {profile.headline.lead} <span class="text-gold">{profile.headline.accent}</span>
+        <h1 class="mt-3 font-display text-[40px] font-bold leading-[44px] tracking-[-0.02em] md:text-[48px] md:leading-[54px]">
+          {profile.headline.lead} <span class="whitespace-nowrap text-gold">{profile.headline.accent}</span>
         </h1>
-        <p class="mt-5 max-w-[62ch] font-mono text-[15px] leading-7 text-ink-muted">{profile.intro}</p>
+        <p class="mt-5 max-w-[62ch] text-[17px] leading-7 text-ink-muted">{profile.intro}</p>
         <div class="mt-7 flex flex-wrap gap-3">
-          <a href={`${base}projects`} class="btn-primary">Explore projects <Icon name="arrow-right" size={16} /></a>
-          {profile.resumeUrl ? (
-            <a href={`${base}${profile.resumeUrl}`} class="btn-secondary"><Icon name="file" size={16} /> View resume</a>
-          ) : (
-            <a href={`${base}connect`} class="btn-secondary"><Icon name="mail" size={16} /> Get in touch</a>
-          )}
+          <a href={`${base}projects`} class="btn-secondary">Explore projects <Icon name="arrow-right" size={16} /></a>
+          <a href={`${base}connect`} class="btn-secondary"><Icon name="mail" size={16} /> Get in touch</a>
         </div>
       </div>
       <SqlConsole />
@@ -70,47 +66,27 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: '2
 
     <MetricTiles />
 
-    <!-- Platform diagram + run log -->
-    <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-      <section class="panel reveal" aria-labelledby="platform-title">
-        <div class="panel-header">
-          <h2 id="platform-title" class="flex items-center gap-3">
-            <Icon name="lineage" size={18} class="text-gold" />
-            <span>Data platform <span class="hidden text-ink-muted sm:inline">— Lambda architecture ({featured.name})</span></span>
-          </h2>
-          <a href={`${base}case-studies#${featured.slug}`} class="panel-link shrink-0">View case study <Icon name="arrow-right" size={14} /></a>
-        </div>
-        <div class="canvas-grid p-4">
-          <Lineage diagram={platform} label={`${featured.name} pipeline: streaming and batch sources, transformed with PySpark and dbt, loaded into Snowflake, served to analytics and ML`} flow />
-        </div>
-        <ol class="mx-4 mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-sm border border-line px-4 py-2.5 font-mono text-[13px]">
-          {stages.map((s, i) => (
-            <li class="flex items-center gap-2">
-              <span class="text-success" aria-hidden="true"><Icon name="check" size={16} /></span>
-              {s}<span class="sr-only">: passing</span>
-              {i < stages.length - 1 && <span class="ml-2 hidden text-ink-faint sm:inline" aria-hidden="true">→</span>}
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="panel reveal" aria-labelledby="runlog-title">
-        <div class="panel-header">
-          <h2 id="runlog-title" class="flex items-center gap-3">
-            <Icon name="terminal" size={18} class="text-gold" /> Run log <span class="text-ink-muted">(last 5)</span>
-          </h2>
-        </div>
-        <ul class="divide-y divide-line px-4 font-mono text-[13px]" role="list">
-          {runLog.map((r) => (
-            <li class="flex items-center gap-3 py-2.5">
-              <span class="text-success"><Icon name="check" size={16} /><span class="sr-only">passed</span></span>
-              <span class="flex-1 truncate">{r.job}</span>
-              <span class="tabular-nums text-ink-muted">{r.duration}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
+    <!-- Platform diagram -->
+    <section class="panel reveal" aria-labelledby="platform-title">
+      <div class="panel-header">
+        <h2 id="platform-title" class="flex items-center gap-3">
+          <Icon name="lineage" size={18} class="text-ink-muted" />
+          <span>Data platform <span class="hidden text-ink-muted sm:inline">— Lambda architecture ({featured.name})</span></span>
+        </h2>
+        <a href={`${base}projects/${featured.slug}`} class="panel-link shrink-0">View project <Icon name="arrow-right" size={14} /></a>
+      </div>
+      <div class="canvas-grid p-4">
+        <Lineage class="mx-auto max-w-[1100px]" diagram={platform} label={`${featured.name} pipeline: Kafka events and CSV files go through one stored-procedure engine into Snowflake, which serves analytics marts and a Streamlit dashboard`} flow />
+      </div>
+      <ol class="mx-4 mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-sm border border-line px-4 py-2.5 font-mono text-[13px]">
+        {stages.map((s, i) => (
+          <li class="flex items-center gap-2">
+            <span class="text-ink-faint" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span> {s}
+            {i < stages.length - 1 && <span class="ml-2 hidden text-ink-faint sm:inline" aria-hidden="true">→</span>}
+          </li>
+        ))}
+      </ol>
+    </section>
 
     <!-- Areas of work -->
     <section class="panel reveal" aria-labelledby="areas-title">
@@ -120,13 +96,11 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: '2
           <li
             class:list={[
               'rounded border p-4',
-              a.layer === 'bronze' && 'border-bronze/60',
-              a.layer === 'silver' && 'border-line-strong',
-              a.layer === 'gold' && 'border-gold/60',
+              a.primary ? 'border-gold/60' : 'border-line',
             ]}
           >
             <div class="flex items-start gap-3">
-              <Icon name={a.icon} size={26} class={a.layer === 'bronze' ? 'text-bronze' : a.layer === 'gold' ? 'text-gold' : 'text-silver'} />
+              <Icon name={a.icon} size={26} class={a.primary ? 'text-gold' : 'text-silver'} />
               <div>
                 <h3 class="font-display text-lg font-semibold">{a.title}</h3>
                 <p class="mt-1.5 font-mono text-xs leading-5 text-ink-muted">{a.text}</p>
@@ -141,36 +115,35 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: '2
     <div class="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section class="panel reveal min-w-0" aria-labelledby="work-title">
         <div class="panel-header">
-          <h2 id="work-title" class="flex items-center gap-3"><Icon name="box" size={18} class="text-gold" /> Selected work</h2>
+          <h2 id="work-title" class="flex items-center gap-3"><Icon name="box" size={18} class="text-ink-muted" /> Selected work</h2>
           <a href={`${base}projects`} class="panel-link">All projects <Icon name="arrow-right" size={14} /></a>
         </div>
         <ul class="divide-y divide-line md:hidden" role="list">
           {projects.map((p) => (
             <li class="px-4 py-3 font-mono text-[13px]">
               <div class="flex items-center justify-between gap-3">
-                <a href={`${base}projects#${p.slug}`} class="font-medium text-gold hover:underline">{p.name}</a>
+                <a href={`${base}projects/${p.slug}`} class="font-medium text-ink hover:underline">{p.name}</a>
                 <StatusChip tone={statusMeta[p.status].tone} label={statusMeta[p.status].label} glyph="" />
               </div>
               <p class="mt-1 text-ink-muted">{p.stack.slice(0, 3).join(' · ')}</p>
-              <p class="mt-0.5">{p.specs[0].value}</p>
+              <p class="mt-0.5">{p.specs[0].value} {p.specs[0].label.toLowerCase()}</p>
             </li>
           ))}
         </ul>
         <div class="hidden overflow-x-auto md:block">
           <table class="data-table">
             <thead>
-              <tr><th scope="col">project</th><th scope="col" class="hidden 2xl:table-cell">domain</th><th scope="col">stack</th><th scope="col">outcome</th></tr>
+              <tr><th scope="col">project</th><th scope="col">stack</th><th scope="col">outcome</th></tr>
             </thead>
             <tbody>
               {projects.map((p) => (
                 <tr>
-                  <td class="whitespace-nowrap"><a href={`${base}projects#${p.slug}`} class="font-medium text-gold hover:underline">{p.name}</a></td>
-                  <td class="hidden whitespace-nowrap text-ink-muted 2xl:table-cell">{p.domain}</td>
-                  <td class="whitespace-nowrap text-ink-muted">{p.stack.slice(0, 3).join(' · ')}</td>
+                  <td class="whitespace-nowrap"><a href={`${base}projects/${p.slug}`} class="font-medium text-ink hover:underline">{p.name}</a></td>
+                  <td class="text-ink-muted">{p.stack.slice(0, 3).join(' · ')}</td>
                   <td>
-                    <span class="flex items-center gap-2">
+                    <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <StatusChip tone={statusMeta[p.status].tone} label={statusMeta[p.status].label} glyph="" />
-                      {p.specs[0].value}
+                      {p.specs[0].value} {p.specs[0].label.toLowerCase()}
                     </span>
                   </td>
                 </tr>
@@ -182,15 +155,15 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: '2
 
       <section class="panel reveal min-w-0" aria-labelledby="writing-title">
         <div class="panel-header">
-          <h2 id="writing-title" class="flex items-center gap-3"><Icon name="file" size={18} class="text-gold" /> Latest writing</h2>
+          <h2 id="writing-title" class="flex items-center gap-3"><Icon name="file" size={18} class="text-ink-muted" /> Latest writing</h2>
           <a href={`${base}blog`} class="panel-link">All posts <Icon name="arrow-right" size={14} /></a>
         </div>
         <ul class="divide-y divide-line" role="list">
           {posts.map((post) => (
             <li>
-              <a href={`${base}blog/${post.id}`} class="group flex items-center gap-3 px-4 py-3 hover:bg-surface-2">
-                <Icon name="commit" size={16} class="text-bronze" />
-                <span class="flex-1 truncate text-[14px] group-hover:underline">{post.data.title}</span>
+              <a href={`${base}blog/${post.id}`} class="group flex items-start gap-3 px-4 py-3 hover:bg-surface-2">
+                <Icon name="commit" size={16} class="mt-0.5 text-bronze" />
+                <span class="line-clamp-2 flex-1 text-[14px] leading-5 group-hover:underline">{post.data.title}</span>
                 <time datetime={post.data.pubDate.toISOString()} class="shrink-0 font-mono text-xs tabular-nums text-ink-muted">{fmt(post.data.pubDate)}</time>
               </a>
             </li>
@@ -203,7 +176,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: '2
     <section class="panel reveal" aria-labelledby="exp-title">
       <div class="panel-header">
         <h2 id="exp-title" class="flex items-center gap-3">
-          <Icon name="table" size={18} class="text-gold" /> Experience <span class="text-ink-muted"><span class="hidden sm:inline">— </span>SCD Type 2<span class="hidden sm:inline"> (career history)</span></span>
+          <Icon name="table" size={18} class="text-ink-muted" /> Experience <span class="text-ink-muted"><span class="hidden sm:inline">— </span>SCD Type 2<span class="hidden sm:inline"> (career history)</span></span>
         </h2>
       </div>
       <ExperienceTable />

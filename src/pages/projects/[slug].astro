@@ -84,7 +84,7 @@ const links = [
 ];
 
 // Full-size images for the lightbox
-const big = async (img: ImageMetadata) => (await getImage({ src: img, width: 1600, format: 'webp' })).src;
+const big = async (img: ImageMetadata) => (await getImage({ src: img, width: Math.min(img.width, 1920), format: 'webp' })).src;
 const gallery = await Promise.all((doc.screenshots ?? []).map(async (s) => ({ ...s, full: await big(s.src) })));
 const screens = await Promise.all((doc.screens ?? []).map(async (s) => ({ ...s, full: await big(s.src) })));
 const findings = await Promise.all((doc.findings ?? []).map(async (s) => ({ ...s, full: await big(s.src) })));
@@ -341,7 +341,7 @@ const meta = [doc.date, doc.role, doc.duration, readTime].filter(Boolean);
               {gallery.map((s) => (
                 <li>
                   <button type="button" class="lb-open panel block w-full overflow-hidden text-left" data-full={s.full} data-caption={s.caption} aria-label={`Enlarge: ${s.alt}`}>
-                    <span class="block border-b border-line bg-surface-2 px-3 py-2 font-mono text-[11px] text-ink-muted">{s.caption}</span>
+                    <span class="flex items-center justify-between gap-3 border-b border-line bg-surface-2 px-3 py-2 font-mono text-[11px] text-ink-muted">{s.caption}<span class="text-ink" aria-hidden="true">enlarge ⤢</span></span>
                     <Image src={s.src} alt={s.alt} widths={[480, 800]} sizes="(min-width: 768px) 400px, 100vw" class="aspect-video w-full object-cover object-top" />
                   </button>
                 </li>
@@ -445,7 +445,7 @@ const meta = [doc.date, doc.role, doc.duration, readTime].filter(Boolean);
       </div>
 
       <aside class="hidden xl:block">
-        <div class="sticky top-[88px]">
+        <div class="sticky top-[88px] max-h-[calc(100vh-104px)] overflow-y-auto">
           <DocRail runSummary={doc.runSummary} stack={doc.techCategories} sections={sections} links={links} />
         </div>
       </aside>
@@ -502,6 +502,8 @@ const meta = [doc.date, doc.role, doc.duration, readTime].filter(Boolean);
 </style>
 
 <script>
+  import { scrollSpy } from '../../lib/scrollspy';
+
   // Active section in the rail TOC (+ progress line) and the mobile jump menu
   const ids = [...document.querySelectorAll<HTMLAnchorElement>('.doc-toc a')].map((a) => a.hash.slice(1));
   const heads = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
@@ -524,13 +526,7 @@ const meta = [doc.date, doc.role, doc.duration, readTime].filter(Boolean);
     const label = document.querySelector<HTMLAnchorElement>(`.doc-toc a[href="#${id}"]`)?.textContent?.replace(/^\d+/, '');
     if (current && label) current.textContent = label;
   };
-  if (heads.length) {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-90px 0px -65% 0px' }
-    );
-    heads.forEach((h) => io.observe(h));
-  }
+  scrollSpy(heads, setActive);
   jump?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (jump.open = false)));
 
   // Lightbox

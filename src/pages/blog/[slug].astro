@@ -7,6 +7,7 @@ import Icon from '../../components/ui/Icon.astro';
 import { calculateReadingTime } from '../../utils/readingTime';
 import { formatDate } from '../../utils/formatDate';
 import { generateTOC } from '../../utils/generateTOC';
+import { TAG_FILTER_MIN_POSTS } from '../../data/profile';
 
 export async function getStaticPaths() {
   const blogEntries = await getCollection('blog', ({ data }) => !data.draft);
@@ -74,7 +75,8 @@ const relatedPosts = allPosts
       <!-- Header -->
       <header class="mt-6 border-b border-line pb-8">
         <ul class="flex flex-wrap gap-2" role="list">
-          {entry.data.tags.map((tag) => (
+          <li class="inline-flex h-7 items-center rounded-sm border border-line px-2.5 font-mono text-xs uppercase tracking-[0.04em] text-ink-muted">{entry.data.category}</li>
+          {allPosts.length >= TAG_FILTER_MIN_POSTS && entry.data.tags.map((tag) => (
             <li><a href={`${base}tags/${tag}`} class="chip hover:border-line-strong">#{tag}</a></li>
           ))}
         </ul>
@@ -137,26 +139,18 @@ const relatedPosts = allPosts
 </BlogLayout>
 
 <script>
-  // Highlight the TOC entry for the section currently in view
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
-  const targets = links
-    .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
-    .filter((el): el is HTMLElement => el !== null);
+  import { scrollSpy } from '../../lib/scrollspy';
 
-  if (targets.length) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          links.forEach((a) => {
-            const on = a.hash.slice(1) === e.target.id;
-            a.classList.toggle('!border-gold', on);
-            a.classList.toggle('!text-ink', on);
-          });
-        });
-      },
-      { rootMargin: '-80px 0px -70% 0px' }
-    );
-    targets.forEach((t) => io.observe(t));
-  }
+  // Highlight the TOC entry for the section being read
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const idOf = (a: HTMLAnchorElement) => decodeURIComponent(a.hash.slice(1));
+  const targets = links.map((a) => document.getElementById(idOf(a))).filter((el): el is HTMLElement => el !== null);
+
+  scrollSpy(targets, (id) =>
+    links.forEach((a) => {
+      const on = idOf(a) === id;
+      a.classList.toggle('!border-gold', on);
+      a.classList.toggle('!text-ink', on);
+    })
+  );
 </script>

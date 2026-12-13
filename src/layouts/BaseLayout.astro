@@ -15,15 +15,14 @@ interface Props {
   type?: 'website' | 'article';
   /** Show the profile rail on the left (off for long-form reading pages). */
   sidebar?: boolean;
-  /** Use the full screen width (article pages: TOC on the far left). */
-  wide?: boolean;
 }
 
-const { title, description, image, pubDate, type = 'website', sidebar = true, wide = false } = Astro.props;
+const { title, description, image, pubDate, type = 'website', sidebar = true } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const base = import.meta.env.BASE_URL;
 // `image` is a root-relative path (e.g. from getImage(), already including the base) or an absolute URL.
-const ogImage = image ? new URL(image, Astro.site).href : undefined;
+// Falls back to public/og.png (1200x630).
+const ogImage = new URL(image ?? `${base}og.png`, Astro.site).href;
 ---
 
 <!DOCTYPE html>
@@ -47,8 +46,8 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
   <meta property="twitter:url" content={canonicalURL} />
   <meta property="twitter:title" content={title} />
   <meta property="twitter:description" content={description} />
-  {ogImage && <meta property="og:image" content={ogImage} />}
-  {ogImage && <meta property="twitter:image" content={ogImage} />}
+  <meta property="og:image" content={ogImage} />
+  <meta property="twitter:image" content={ogImage} />
 
   <link rel="icon" type="image/x-icon" href={`${base}icons/icon-light.ico`} media="(prefers-color-scheme: light)" />
   <link rel="icon" type="image/x-icon" href={`${base}icons/icon-dark.ico`} media="(prefers-color-scheme: dark)" />
@@ -84,12 +83,12 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
   <a href="#main" class="sr-only-focusable fixed left-4 top-4 z-[60] rounded bg-gold px-3 py-2 font-mono text-sm text-on-gold">Skip to content</a>
   <Header />
   {sidebar ? (
-    <div class="mx-auto grid max-w-container gap-6 px-4 pt-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-6">
+    <div class="mx-auto grid gap-6 px-4 pt-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-6">
       <div><Sidebar /></div>
       <main id="main" class="min-w-0"><slot /></main>
     </div>
   ) : (
-    <main id="main" class:list={['mx-auto px-4 pt-6 lg:px-6', wide ? 'max-w-none' : 'max-w-container']}><slot /></main>
+    <main id="main" class="px-4 pt-6 lg:px-6"><slot /></main>
   )}
   <Footer />
 

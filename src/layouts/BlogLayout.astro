@@ -11,6 +11,6 @@ interface Props {
 const { title, description, pubDate, image } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description} pubDate={pubDate} image={image} type="article" sidebar={false} wide>
+<BaseLayout title={title} description={description} pubDate={pubDate} image={image} type="article" sidebar={false}>
   <slot />
 </BaseLayout>

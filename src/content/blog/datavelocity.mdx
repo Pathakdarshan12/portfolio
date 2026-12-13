@@ -3,13 +3,14 @@ title: "How I built a Lambda Architecture that unifies batch and streaming witho
 description: "Building a Unified Lambda Architecture on Snowflake"
 pubDate: 2026-01-01T00:00:00Z
 author: "Darshan Pathak"
+category: "Data Engineering"
 tags: ["snowflake", "kafka", "data-engineering", "lambda-architecture", "streaming"]
 draft: false
 image: "../../assets/images/architecture.png"
 ---
 
 
-import { Image } from "astro:assets";
+import Figure from "../../components/Figure.astro";
 import architecture from "../../assets/images/architecture.png";
 import cdc from "../../assets/images/CDC.png";
 import sp_etl_master from "../../assets/images/sp_etl_master.png";
@@ -56,14 +57,14 @@ DataVelocity is a unified data platform handling food delivery transactions acro
 - **Complete observability** (every record traceable)
 - **~95% of transient operational failures** self-heal via retries
 
-<Image src={architecture} alt="architecture" width={800} height={450} />
-<Image src={sp_etl_master} alt="SP ETL Master" width={800} height={450} />
+<Figure src={architecture} alt="DataVelocity architecture: batch and speed layers converge at Bronze" />
+<Figure src={sp_etl_master} alt="SP_ETL_MASTER orchestrates every load, batch or stream" />
 
 ## The Three-Layer Architecture
 
 ### Layer 1: Dual Ingestion (Batch + Speed)
 
-<Image src={Snowpipe_kafka_connect} alt="SP ETL Master" width={800} height={450} />
+<Figure src={Snowpipe_kafka_connect} alt="Kafka to Snowflake through Kafka Connect and Snowpipe Streaming" dark />
 
 **Batch path:** CSV files → S3 → Snowflake Stage → Bronze tables
 
@@ -84,7 +85,7 @@ AS CALL SP_ETL_MASTER('ORDER_PIPELINE_STREAM', NULL);
 
 ### Layer 2: Medallion Transformation (Bronze → Silver → Gold)
 
-<Image src={medalion_architecture} alt = "Medallion" width={800} height={450} />
+<Figure src={medalion_architecture} alt="Medallion layers: Bronze, Silver and Gold" dark />
 
 
 #### Bronze Layer - Raw data with minimal transformation
@@ -118,10 +119,10 @@ AS CALL SP_ETL_MASTER('ORDER_PIPELINE_STREAM', NULL);
 - **Real-time monitoring:** SLA tracking, automated alerts, performance metrics
 - **Audit trail:** Every record traceable via `INGEST_RUN_ID` (batch) or Kafka offset + `BATCH_ID` (streaming)
 
-<Image src={observation_layer} width={800} alt = "Observation Layer" height={450} />
+<Figure src={observation_layer} alt="Observability layer: run logs, SLA checks and alerts" />
 
 ## Five Engineering Decisions That Made This Work
-<Image src={decisions} width={800} alt = "Decision" height={450} />
+<Figure src={decisions} alt="Five design decisions at a glance" />
 
 
 ### Decision #1: Dual-Stage Streaming with Unified Bronze
@@ -142,7 +143,7 @@ CREATE TABLE BRONZE.ORDERS_STREAM (
 -- CDC captures changes
 CREATE STREAM STREAM_ORDERS_CHANGES ON TABLE ORDERS_STREAM;
 ```
-<Image src={cdc} width={800} alt = "CDC" height={450} />
+<Figure src={cdc} alt="Change data capture with Snowflake Streams" dark />
 
 
 **The result:** Sub-5-second ingestion latency. From Bronze onwards, streaming and batch use identical procedures. No duplicated transformation logic.
@@ -166,7 +167,7 @@ INSERT INTO COMMON.DQ_CONFIG VALUES (
 ```
 
 **Five validation types supported:**
-<Image src={dq_validation} width={800} alt = "DQ Validation" height={450} />
+<Figure src={dq_validation} alt="One validation procedure for batch and streaming data" />
 
 **The payoff:** Add a new validation rule? Insert one row. No code changes. No deployment. Both batch and streaming pick it up automatically.
 
@@ -245,7 +246,7 @@ INSERT INTO gold.dim_customer
 SELECT * FROM staging WHERE SCD_ACTION IN ('INSERT', 'UPDATE');
 ```
 
-<Image src={hash_based_scd_type_2} width={800} alt = "Hash" height={450} />
+<Figure src={hash_based_scd_type_2} alt="Hash-based SCD Type 2 change detection" />
 
 
 **Performance impact:** Handles streaming ingestion rates without breaking a sweat. Tested with 10k+ updates per micro-batch.
@@ -318,7 +319,7 @@ CREATE TABLE GOLD.FACT_ORDER_STATUS_HISTORY (
 3. Updates current status
 4. Commits atomically
 
-<Image src={status_tracking} width={800} alt = "Status Tracking" height={450} />
+<Figure src={status_tracking} alt="Unified order status tracking with a full audit trail" />
 
 **The result:** Every state transition traceable - whether it came from a CSV file at midnight or a Kafka event at 2:37 PM.
 
@@ -360,7 +361,7 @@ Processed **100+ batch files** (customers, locations, restaurants, orders) with 
 
 Building the unified batch/streaming pipeline was phase one. Production systems need automation, monitoring, testing, and analytics.
 
-<Image src={advanced_features} width={800} alt = "Advanced Features" height={450} />
+<Figure src={advanced_features} alt="Advanced features of the engine" />
 
 ### Feature #1: Metadata-Driven Ingestion Framework
 
@@ -414,7 +415,7 @@ The framework automatically generates:
 
 All from metadata configuration — minimum hardcoded SQL!
 
-<Image src={metadata_tables} width={800} alt = "Metadata Tables" height={450} />
+<Figure src={metadata_tables} alt="The metadata tables that drive the engine" />
 
 **Impact:**
 - 15 minutes to add new entity (vs. 4+ hours of procedure writing)
@@ -449,7 +450,7 @@ INSERT INTO COMMON.PIPELINE_SLA VALUES
 ('CUSTOMER_PIPELINE', 'AVAILABILITY', 99.9, 'PERCENT', 'CRITICAL', 'PAGERDUTY');
 ```
 
-<Image src={sla_complience} width={800} alt = "SLA" height={450} />
+<Figure src={sla_complience} alt="SLA compliance dashboard" dark />
 
 **Real-time monitoring views:**
 
@@ -476,7 +477,7 @@ SELECT
 FROM VW_QUALITY_SLA;
 ```
 
-<Image src={pipeline_overview} width={800} alt = "Pipeline Overview" height={450} />
+<Figure src={pipeline_overview} alt="Executive overview dashboard" dark />
 
 **Automated alerting task:**
 
@@ -491,7 +492,7 @@ BEGIN
     -- Log incidents to audit table
 END;
 ```
-<Image src={alert} width={800} alt = "Alert" height={450} />
+<Figure src={alert} alt="Active alerts dashboard" dark />
 
 
 **Impact:**
@@ -545,7 +546,7 @@ CREATE TABLE COMMON.PIPELINE_DLQ (
 
 Runs every 15 minutes to retry failed pipelines automatically — no manual intervention needed for transient failures.
 
-<Image src={dead_letter_queue} width={800} alt = "Error Analysis and Dead Letter Queue Handling" height={450} />
+<Figure src={dead_letter_queue} alt="Error analysis and dead-letter queue dashboard" dark />
 
 **Impact:**
 - 95% of transient failures auto-recover within 5 minutes
@@ -618,10 +619,10 @@ Built a production-ready Streamlit dashboard for real-time monitoring and analyt
 - Interactive exploration vs. static dashboards
 - Mobile access for on-the-go monitoring
 
-<Image src={pipeline_overview} width={800} alt = "pipeline_overview" height={450} />
-<Image src={customer_pipeline_overview} width={800} alt = "customer_pipeline_overview" height={450} />
-<Image src={restaurant_overview} width={800} alt = "restaurant_overview" height={450} />
-<Image src={revenue_analytics} width={800} alt = "revenue_analytics" height={450} />
+<Figure src={pipeline_overview} alt="Executive overview dashboard" dark />
+<Figure src={customer_pipeline_overview} alt="Customer analytics dashboard" dark />
+<Figure src={restaurant_overview} alt="Restaurant performance dashboard" dark />
+<Figure src={revenue_analytics} alt="Revenue analytics dashboard" dark />
 
 ## Tech Stack & Performance Optimization
 
@@ -647,7 +648,7 @@ Built a production-ready Streamlit dashboard for real-time monitoring and analyt
 - Python for event generation and testing
 - Streamlit for interactive dashboards
 
-<Image src={core_technology} width={800} alt = "Core Technologies" height={450} />
+<Figure src={core_technology} alt="Core technologies" />
 
 
 ### Performance Optimization Strategies

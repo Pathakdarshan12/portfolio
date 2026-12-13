@@ -27,7 +27,7 @@ export default {
         mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'monospace'],
       },
       borderRadius: { sm: '4px', DEFAULT: '6px' },
-      maxWidth: { container: '1440px', reading: '720px' },
+      maxWidth: { reading: '720px' },
       transitionTimingFunction: { std: 'cubic-bezier(0.2, 0, 0, 1)' },
       transitionDuration: { fast: '150ms', base: '240ms', slow: '400ms' },
     },
