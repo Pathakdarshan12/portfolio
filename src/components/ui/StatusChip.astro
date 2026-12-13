@@ -1,0 +1,29 @@
+---
+// Status chip (design.md §10.4): glyph + label, never color alone.
+interface Props {
+  tone: 'success' | 'gold' | 'silver' | 'bronze' | 'warning' | 'danger' | 'muted';
+  label: string;
+  glyph?: string;
+  filled?: boolean;
+}
+
+const { tone, label, glyph, filled = false } = Astro.props;
+
+const tones = {
+  success: 'text-success border-success/40 bg-success/10',
+  gold: filled ? 'text-on-gold border-gold bg-gold' : 'text-gold border-gold/40 bg-gold/10',
+  silver: 'text-silver border-silver/40 bg-transparent',
+  bronze: 'text-bronze border-bronze/40 bg-transparent',
+  warning: 'text-warning border-warning/40 bg-warning/10',
+  danger: 'text-danger border-danger/40 bg-danger/10',
+  muted: 'text-ink-muted border-line-strong bg-surface-2',
+};
+
+const defaultGlyph = { success: '✓', danger: '✕', warning: '!', gold: '●', silver: '', bronze: '', muted: '○' };
+const g = glyph ?? defaultGlyph[tone];
+---
+
+<span class={`inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-sm border px-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.04em] ${tones[tone]}`}>
+  {g && <span aria-hidden="true">{g}</span>}
+  {label}
+</span>

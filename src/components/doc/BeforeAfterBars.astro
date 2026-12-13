@@ -1,0 +1,31 @@
+---
+// Before → after paired bars (spec §4.2 · 08). Before is silver, after gold.
+interface Props {
+  items: { label: string; before: number; after: number; unit: string; context: string }[];
+}
+const { items } = Astro.props;
+const fmt = (v: number, unit: string) => (unit === '%' ? `${v}%` : unit ? `${v} ${unit}` : `${v}`);
+---
+
+<div class="panel divide-y divide-line">
+  {items.slice(0, 4).map((m) => {
+    const max = Math.max(m.before, m.after) || 1;
+    return (
+      <div class="p-5">
+        <p class="font-mono text-[13px] text-ink">{m.label}</p>
+        <div class="mt-3 space-y-2">
+          {[['before', m.before, 'bg-silver/70'], ['after', m.after, 'bg-gold']].map(([k, v, cls]) => (
+            <div class="grid grid-cols-[52px_1fr] items-center gap-3 sm:grid-cols-[60px_1fr_auto]">
+              <span class="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">{k}</span>
+              <span class="relative h-3 overflow-hidden rounded-sm bg-surface-2">
+                <span class:list={['absolute inset-y-0 left-0 rounded-sm', cls]} style={`width:${Math.max(2, ((v as number) / max) * 100)}%`}></span>
+              </span>
+              <span class="col-start-2 font-mono text-[13px] tabular-nums text-ink sm:col-start-auto sm:min-w-[72px] sm:text-right">{fmt(v as number, m.unit)}</span>
+            </div>
+          ))}
+        </div>
+        <p class="mt-3 font-mono text-[11px] text-ink-faint">{m.context}</p>
+      </div>
+    );
+  })}
+</div>

@@ -1,0 +1,285 @@
+---
+// Architecture diagram for project docs (PROJECT_DETAIL_REDESIGN.md §4.1).
+// Driven by a DiagramSpec: layer columns, control/data lanes, error row, bands, paths.
+// Interactions (script below): hover = tooltip + lineage trace; click = scroll to the
+// layer card; path toggle; external [data-highlight] elements; full-screen zoom.
+import type { DiagramSpec, LayerColor } from '../../data/projectDocs';
+import { stroke as iconPaths } from '../ui/icons';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  spec: DiagramSpec;
+  label: string;
+}
+const { spec, label } = Astro.props;
+
+// ---- layout ---------------------------------------------------------------
+const COL_W = 196;
+const NODE_W = 164;
+const NODE_H = 50;
+const ROW_GAP = 22;
+const PAD = 16;
+const HEAD_H = 34;
+const LANE_LABEL = 26;
+
+const colIndex = new Map(spec.columns.map((c, i) => [c.id, i]));
+const colX = (id: string) => PAD + (colIndex.get(id) ?? 0) * COL_W;
+const nodeX = (col: string) => colX(col) + (COL_W - NODE_W) / 2;
+
+type LaneBox = { id: string; label: string; kind: 'control' | 'data' | 'error'; y: number; h: number };
+const lanes: LaneBox[] = [];
+let y = HEAD_H + 10;
+const hasError = spec.nodes.some((n) => n.lane === 'error');
+for (const lane of spec.lanes) {
+  const rows = Math.max(1, ...spec.nodes.filter((n) => n.lane === lane.id).map((n) => (n.row ?? 0) + 1));
+  const h = LANE_LABEL + rows * NODE_H + (rows - 1) * ROW_GAP + 18;
+  lanes.push({ ...lane, y, h });
+  y += h + 14;
+  if (lane.kind === 'data' && hasError) {
+    const eh = LANE_LABEL + NODE_H + 14;
+    lanes.push({ id: 'error', label: 'Error branch', kind: 'error', y, h: eh });
+    y += eh + 14;
+  }
+}
+const width = PAD * 2 + spec.columns.length * COL_W;
+const height = y;
+const laneOf = new Map(lanes.map((l) => [l.id, l]));
+
+const nodes = spec.nodes.map((n) => {
+  const lane = laneOf.get(n.lane)!;
+  return { ...n, x: nodeX(n.col), y: lane.y + LANE_LABEL + (n.row ?? 0) * (NODE_H + ROW_GAP), w: NODE_W, h: NODE_H };
+});
+const byId = new Map(nodes.map((n) => [n.id, n]));
+
+// Which paths each node belongs to (from its edges); untagged edges belong to every path
+const allPaths = (spec.paths ?? []).map((p) => p.id).filter((p) => p !== 'all');
+// A node on any tagged edge belongs only to those paths; other nodes belong to all.
+const nodePaths = new Map<string, Set<string>>();
+for (const e of spec.edges.filter((e) => e.paths)) {
+  for (const id of [e.from, e.to]) {
+    if (!nodePaths.has(id)) nodePaths.set(id, new Set());
+    e.paths!.forEach((p) => nodePaths.get(id)!.add(p));
+  }
+}
+for (const n of spec.nodes) if (!nodePaths.has(n.id)) nodePaths.set(n.id, new Set(allPaths));
+
+const edges = spec.edges
+  .map((e) => {
+    const a = byId.get(e.from);
+    const b = byId.get(e.to);
+    if (!a || !b) return null;
+    const kind = e.kind ?? 'data';
+    let d: string;
+    if (kind === 'data' && a.col !== b.col) {
+      const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x - 3, y2 = b.y + b.h / 2;
+      const mx = Math.round(x1 + (x2 - x1) / 2);
+      d = `M${x1} ${y1} H${mx} V${y2} H${x2}`;
+    } else {
+      // vertical: control (down into the data plane) or error (drop below)
+      const down = b.y > a.y;
+      const x1 = a.x + a.w / 2, y1 = down ? a.y + a.h : a.y;
+      const x2 = b.x + b.w / 2, y2 = down ? b.y - 3 : b.y + b.h + 3;
+      const my = Math.round(y1 + (y2 - y1) / 2);
+      d = `M${x1} ${y1} V${my} H${x2} V${y2}`;
+    }
+    return { from: e.from, to: e.to, kind, d, paths: (e.paths ?? []).join(' ') };
+  })
+  .filter((e): e is NonNullable<typeof e> => e !== null);
+
+const dataLane = lanes.find((l) => l.kind === 'data');
+const bands = (spec.bands ?? []).map((b) => {
+  const x1 = colX(b.fromCol) + 6;
+  const x2 = colX(b.toCol) + COL_W - 6;
+  const link = b.link ? byId.get(b.link) : undefined;
+  return { ...b, x: x1, w: x2 - x1, y: dataLane!.y + 4, h: dataLane!.h - 8, link };
+});
+
+const strokeFor: Record<LayerColor, string> = {
+  bronze: 'stroke-bronze', silver: 'stroke-silver', gold: 'stroke-gold', neutral: 'stroke-line-strong',
+};
+const textFor: Record<LayerColor, string> = {
+  bronze: 'text-bronze', silver: 'text-silver', gold: 'text-gold', neutral: 'text-ink-muted',
+};
+const headFill: Record<LayerColor, string> = {
+  bronze: 'fill-bronze', silver: 'fill-silver', gold: 'fill-gold', neutral: 'fill-line-strong',
+};
+
+const uid = `pd-${Math.random().toString(36).slice(2, 8)}`;
+const describe = edges.map((e) => `${byId.get(e.from)!.label} → ${byId.get(e.to)!.label}${e.kind !== 'data' ? ` (${e.kind})` : ''}`);
+---
+
+<figure class="pd panel overflow-hidden" data-pd data-edges={JSON.stringify(edges.map((e) => [e.from, e.to]))}>
+  <!-- Toolbar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+    <p class="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
+      <Icon name="lineage" size={16} class="text-gold" /> Architecture
+    </p>
+    <div class="flex items-center gap-2">
+      {spec.paths && (
+        <div class="hidden rounded border border-line p-0.5 sm:inline-flex" role="group" aria-label="Highlight path">
+          {spec.paths.map((p, i) => (
+            <button type="button" class="pd-path h-8 rounded-sm px-3 font-mono text-xs" data-path={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>{p.label}</button>
+          ))}
+        </div>
+      )}
+      <button type="button" class="pd-expand btn-icon h-9 w-9" aria-label="Open full-screen diagram">
+        <Icon name="external" size={15} />
+      </button>
+    </div>
+  </div>
+
+  <!-- Canvas -->
+  <div class="pd-canvas canvas-grid relative hidden p-3 sm:block">
+    <svg class="pd-svg h-auto w-full" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
+      <defs>
+        <marker id={`${uid}-a`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="fill-ink-muted" /></marker>
+        <marker id={`${uid}-c`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="fill-ink-faint" /></marker>
+        <marker id={`${uid}-e`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="fill-danger" /></marker>
+      </defs>
+
+      <!-- Column headers with layer-coloured top border -->
+      {spec.columns.map((c) => (
+        <g>
+          <rect x={colX(c.id) + 6} y="4" width={COL_W - 12} height="2" class={headFill[c.layer]} />
+          <text x={colX(c.id) + COL_W / 2} y="24" text-anchor="middle" class="fill-ink-muted font-mono" font-size="11" letter-spacing="1.2">{c.label.toUpperCase()}</text>
+        </g>
+      ))}
+
+      <!-- Lanes -->
+      {lanes.map((l) => (
+        <g>
+          <rect
+            x={PAD - 6} y={l.y} width={width - 2 * PAD + 12} height={l.h} rx="6"
+            class:list={[l.kind === 'error' ? 'fill-transparent stroke-danger/40' : l.kind === 'control' ? 'fill-transparent stroke-line-strong' : 'fill-transparent stroke-line']}
+            stroke-dasharray={l.kind === 'data' ? undefined : '5 4'} stroke-width="1"
+          />
+          <text x={PAD + 4} y={l.y + 17} class:list={['font-mono', l.kind === 'error' ? 'fill-danger' : 'fill-ink-faint']} font-size="10.5" letter-spacing="1">{l.label.toUpperCase()}</text>
+        </g>
+      ))}
+
+      <!-- Bands (e.g. row-level security) -->
+      {bands.map((b) => (
+        <g class="pd-band">
+          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="6" class="fill-gold/[0.07] stroke-gold/40" stroke-width="1" />
+          <text x={b.x + b.w / 2} y={b.y + 16} text-anchor="middle" class="fill-gold font-mono" font-size="10.5" letter-spacing="1">{b.label}</text>
+          {b.link && (
+            <path
+              d={`M${b.link.x + b.link.w / 2} ${b.link.y + b.link.h} V${b.y - 3}`}
+              fill="none" class="stroke-gold/60" stroke-width="1.25" stroke-dasharray="4 4" marker-end={`url(#${uid}-c)`}
+            />
+          )}
+        </g>
+      ))}
+
+      <!-- Edges -->
+      {edges.map((e) => (
+        <path
+          d={e.d} fill="none" data-from={e.from} data-to={e.to} data-paths={e.paths} data-kind={e.kind}
+          class:list={['pd-edge', e.kind === 'error' ? 'stroke-danger' : e.kind === 'control' ? 'stroke-ink-faint' : 'stroke-line-strong']}
+          stroke-width="1.5" stroke-dasharray={e.kind === 'data' ? undefined : '5 4'}
+          marker-end={`url(#${uid}-${e.kind === 'error' ? 'e' : e.kind === 'control' ? 'c' : 'a'})`}
+        />
+      ))}
+
+      <!-- Nodes -->
+      {nodes.map((n) => {
+        const icon = n.icon && iconPaths[n.icon];
+        const tx = n.x + (icon ? 42 : 14);
+        const isErr = n.lane === 'error';
+        return (
+          <g
+            class="pd-node" tabindex="0" role="button"
+            data-id={n.id} data-card={n.card} data-tip={n.tip ?? ''} data-paths={[...(nodePaths.get(n.id) ?? [])].join(' ')}
+            aria-label={`${n.label}${n.sub ? `, ${n.sub}` : ''}${n.tip ? `. ${n.tip}` : ''}`}
+          >
+            <rect
+              x={n.x} y={n.y} width={n.w} height={n.h} rx="6"
+              class:list={['fill-surface-1', isErr ? 'stroke-danger' : strokeFor[n.layer]]}
+              stroke-width="1.25" stroke-dasharray={n.lane === 'control' ? '4 3' : undefined}
+            />
+            {icon && (
+              <svg x={n.x + 12} y={n.y + n.h / 2 - 10} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class={isErr ? 'text-danger' : textFor[n.layer]} set:html={icon} />
+            )}
+            <text x={tx} y={n.sub ? n.y + n.h / 2 - 3 : n.y + n.h / 2 + 5} class="fill-ink font-mono" font-size="13" font-weight="500">{n.label}</text>
+            {n.sub && <text x={tx} y={n.y + n.h / 2 + 13} class="fill-ink-muted font-mono" font-size="10.5">{n.sub}</text>}
+          </g>
+        );
+      })}
+    </svg>
+    <div class="pd-tip pointer-events-none absolute z-10 hidden max-w-[260px] rounded border border-line-strong bg-surface-2 px-2.5 py-1.5 font-mono text-xs text-ink shadow-lg" role="tooltip"></div>
+  </div>
+
+  <!-- Mobile: layers top to bottom -->
+  <div class="canvas-grid p-4 sm:hidden">
+    <ol class="space-y-1" aria-hidden="true">
+      {spec.columns.map((c, i) => {
+        const group = nodes.filter((n) => n.col === c.id && n.lane !== 'control');
+        if (!group.length) return null;
+        return (
+          <li>
+            {i > 0 && <p class="py-1 text-center font-mono text-ink-faint">↓</p>}
+            <p class:list={['mb-1.5 border-t-2 pt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted', c.layer === 'bronze' ? 'border-bronze' : c.layer === 'silver' ? 'border-silver' : 'border-gold']}>{c.label}</p>
+            <div class="flex flex-wrap gap-2">
+              {group.map((n) => (
+                <span class:list={['inline-flex flex-col rounded border bg-surface-1 px-2.5 py-1.5 font-mono text-[12px] leading-4', n.lane === 'error' ? 'border-danger/70' : n.layer === 'bronze' ? 'border-bronze/70' : n.layer === 'silver' ? 'border-silver/60' : 'border-gold/70']}>
+                  <span>{n.label}</span>
+                  {n.sub && <span class="text-[11px] text-ink-muted">{n.sub}</span>}
+                </span>
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+    {bands.map((b) => <p class="mt-3 rounded border border-gold/40 bg-gold/[0.07] px-3 py-2 text-center font-mono text-[11px] text-gold">{b.label}</p>)}
+    <button type="button" class="pd-expand btn-secondary mt-4 h-10 w-full">View full diagram</button>
+  </div>
+
+  <!-- Legend -->
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-4 py-2.5 font-mono text-[11px] text-ink-muted">
+    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-bronze"></span>bronze</span>
+    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-silver"></span>silver</span>
+    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-gold"></span>gold</span>
+    <span class="hidden h-3 w-px bg-line sm:block"></span>
+    <span class="flex items-center gap-1.5"><svg width="22" height="6"><path d="M0 3H22" class="stroke-line-strong" stroke-width="1.5" /></svg>data</span>
+    <span class="flex items-center gap-1.5"><svg width="22" height="6"><path d="M0 3H22" class="stroke-ink-faint" stroke-width="1.5" stroke-dasharray="4 3" /></svg>control</span>
+    {hasError && <span class="flex items-center gap-1.5"><svg width="22" height="6"><path d="M0 3H22" class="stroke-danger" stroke-width="1.5" stroke-dasharray="4 3" /></svg>error</span>}
+    <span class="ml-auto hidden text-ink-faint lg:inline">hover to trace{spec.nodes.some((n) => n.card) && ' · click to jump to the layer'}</span>
+  </div>
+
+  <figcaption class="sr-only">{label}. Connections: <ol>{describe.map((d) => <li>{d}</li>)}</ol></figcaption>
+
+  <!-- Full-screen view -->
+  <dialog class="pd-dialog m-0 h-full max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-black/60">
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 font-mono text-xs">
+        <span class="uppercase tracking-[0.06em] text-ink-muted">{label}</span>
+        <div class="flex items-center gap-2">
+          <button type="button" class="pd-zoom btn-icon h-9 w-9" data-z="-1" aria-label="Zoom out">−</button>
+          <button type="button" class="pd-zoom btn-icon h-9 w-9" data-z="0" aria-label="Reset zoom">1:1</button>
+          <button type="button" class="pd-zoom btn-icon h-9 w-9" data-z="1" aria-label="Zoom in">+</button>
+          <button type="button" class="pd-close btn-icon h-9 w-9" aria-label="Close full-screen diagram"><Icon name="close" size={16} /></button>
+        </div>
+      </div>
+      <div class="pd-stage canvas-grid flex-1 cursor-grab overflow-auto p-6 active:cursor-grabbing"></div>
+    </div>
+  </dialog>
+</figure>
+
+<style>
+  .pd :global(.pd-node) { cursor: pointer; outline: none; transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1); }
+  .pd :global(.pd-edge) { transition: opacity 150ms, stroke 150ms; }
+  .pd :global(.pd-node:focus-visible rect) { stroke: rgb(var(--gold)); stroke-width: 2; }
+  .pd.is-dim :global(.pd-node:not(.on)), .pd.is-dim :global(.pd-edge:not(.on)) { opacity: 0.4; }
+  .pd :global(.pd-edge.on:not([data-kind='error'])) { stroke: rgb(var(--gold)); }
+  .pd :global(.pd-node.on rect) { stroke-width: 2; }
+  .pd-path[aria-pressed='true'] { background: rgb(var(--gold) / 0.12); color: rgb(var(--gold)); }
+  .pd-path[aria-pressed='false'] { color: rgb(var(--text-muted)); }
+  .pd-dialog[open] { display: block; }
+</style>
+
+<script>
+  import { initDiagrams } from './pipelineDiagram';
+  initDiagrams();
+</script>

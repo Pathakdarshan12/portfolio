@@ -2,378 +2,220 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ------------------------------------------------------------------
+   Design tokens (.temp/design.md §6). Values are "R G B" channels.
+   Light is the base; `.dark` on <html> switches to the dark theme.
+------------------------------------------------------------------ */
 @layer base {
+  :root {
+    --bg: 246 247 249;
+    --surface-1: 255 255 255;
+    --surface-2: 238 241 244;
+    --line: 216 222 230;
+    --line-strong: 185 194 205;
+    --text: 14 17 22;
+    --text-muted: 87 96 106;
+    --text-faint: 110 119 129;
+    --bronze: 154 91 30;
+    --silver: 91 102 117;
+    --gold: 154 103 0;
+    --on-gold: 255 255 255;
+    --success: 26 127 55;
+    --warning: 154 103 0;
+    --danger: 207 34 46;
+    color-scheme: light;
+  }
+
+  .dark {
+    --bg: 14 17 22;
+    --surface-1: 22 27 34;
+    --surface-2: 28 34 43;
+    --line: 42 49 60;
+    --line-strong: 58 67 80;
+    --text: 230 237 243;
+    --text-muted: 139 149 163;
+    --text-faint: 107 116 128;
+    --bronze: 201 138 75;
+    --silver: 169 180 194;
+    --gold: 227 179 65;
+    --on-gold: 14 17 22;
+    --success: 63 185 80;
+    --warning: 210 153 34;
+    --danger: 248 81 73;
+    color-scheme: dark;
+  }
+
   html {
-    @apply scroll-smooth;
+    @apply scroll-smooth bg-bg text-ink;
   }
 
   body {
-    @apply antialiased bg-white dark:bg-black;
+    @apply bg-bg font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    background: rgb(var(--gold) / 0.3);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--gold));
+    outline-offset: 2px;
   }
 }
 
-/* Keep anchored headings clear of the sticky header */
-.prose :is(h1, h2, h3, h4) {
-  scroll-margin-top: 5rem;
+@layer components {
+  /* Eyebrow: "// [01] ABOUT" */
+  .eyebrow {
+    @apply font-mono text-xs font-medium uppercase tracking-[0.04em] text-gold;
+  }
+
+  /* Panel with header bar, the main building block */
+  .panel {
+    @apply rounded border border-line bg-surface-1;
+  }
+  .panel-header {
+    @apply flex items-center justify-between gap-3 border-b border-line px-4 py-3 font-mono text-sm uppercase tracking-[0.04em];
+  }
+  .panel-link {
+    @apply inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.04em] text-gold hover:underline;
+  }
+
+  /* Dot grid behind diagrams only (§5.3) */
+  .canvas-grid {
+    background-image: radial-gradient(rgb(var(--text) / 0.07) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+
+  /* Tech chip (§10.12) */
+  .chip {
+    @apply inline-flex h-7 items-center rounded-sm border border-line bg-surface-2 px-2.5 font-mono text-xs text-ink;
+  }
+
+  /* Buttons (§10.10) */
+  .btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded px-5 font-mono text-sm font-medium transition-colors duration-fast ease-std active:translate-y-px;
+  }
+  .btn-primary {
+    @apply btn bg-gold text-on-gold hover:bg-gold/90;
+  }
+  .btn-secondary {
+    @apply btn border border-line-strong text-ink hover:bg-surface-2;
+  }
+  .btn-icon {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded border border-line text-ink-muted transition-colors duration-fast hover:border-line-strong hover:text-ink;
+  }
+
+  /* Data table (§10.3) */
+  .data-table {
+    @apply w-full border-collapse font-mono text-[13px];
+  }
+  .data-table th {
+    @apply border-b border-line-strong bg-surface-2 px-4 py-2.5 text-left text-xs font-medium uppercase tracking-[0.04em] text-ink-muted;
+  }
+  .data-table td {
+    @apply border-b border-line px-4 py-3 align-middle;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .data-table tbody tr {
+    @apply transition-colors duration-fast hover:bg-surface-2;
+  }
+  .data-table .num {
+    @apply text-right tabular-nums;
+  }
+
+  .sr-only-focusable:not(:focus) {
+    @apply sr-only;
+  }
 }
 
-/* Core typography */
+/* Section reveal (§12.3): 8px rise + fade, once */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 240ms cubic-bezier(0.2, 0, 0, 1), transform 240ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Article typography (§7, §11.6): Inter body, Space Grotesk headings,
+   JetBrains Mono for code and data.
+------------------------------------------------------------------ */
 .prose {
-  @apply text-gray-900 dark:text-gray-100;
-  font-family: charter, Georgia, Cambria, "Times New Roman", Times, serif;
-  line-height: 1.58;
-  letter-spacing: -0.003em;
-  word-break: break-word;
-  font-size: 20px;
-  color: rgba(41, 41, 41, 1);
-}
-
-.dark .prose {
-  color: rgba(242, 242, 242, 1);
-}
-
-/* Article title - exact style */
-.article-title {
-  font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 42px;
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.022em;
-  color: #242424;
-  margin-bottom: 8px;
-  margin-top: 0;
+  @apply font-sans text-ink;
+  font-size: 18px;
+  line-height: 30px;
   word-break: break-word;
 }
 
-.dark .article-title {
-  color: #F2F2F2;
+.prose :is(h1, h2, h3, h4) {
+  @apply font-display font-semibold text-ink;
+  scroll-margin-top: 6rem;
+  letter-spacing: -0.01em;
 }
+.prose h1 { font-size: 34px; line-height: 42px; margin: 2.2em 0 0.6em; }
+.prose h2 { font-size: 28px; line-height: 36px; margin: 2em 0 0.6em; }
+.prose h3 { font-size: 22px; line-height: 30px; margin: 1.6em 0 0.5em; }
+.prose h4 { font-size: 18px; line-height: 26px; margin: 1.4em 0 0.4em; }
+.prose > :first-child { margin-top: 0; }
 
-/* Responsive title sizing like */
-@media (max-width: 768px) {
-  .article-title {
-    font-size: 32px;
-    line-height: 1.15;
-  }
-}
+.prose p { margin: 0 0 1.2em; }
+.prose strong, .prose b { @apply font-semibold text-ink; }
 
-/* Headings - style */
-.prose h1 {
-  font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.022em;
-  margin-top: 1.95em;
-  margin-bottom: -0.31em;
-  color: #242424;
-}
-
-.dark .prose h1 {
-  color: #F2F2F2;
-}
-
-.prose h2 {
-  font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -0.019em;
-  margin-top: 1.73em;
-  margin-bottom: -0.27em;
-  color: #242424;
-}
-
-.dark .prose h2 {
-  color: #F2F2F2;
-}
-
-.prose h3 {
-  font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -0.018em;
-  margin-top: 1.56em;
-  margin-bottom: -0.24em;
-  color: #242424;
-}
-
-.dark .prose h3 {
-  color: #F2F2F2;
-}
-
-.prose h4 {
-  font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: -0.017em;
-  margin-top: 1.45em;
-  margin-bottom: -0.23em;
-  color: #242424;
-}
-
-.dark .prose h4 {
-  color: #F2F2F2;
-}
-
-/* Paragraphs - spacing */
-.prose p {
-  margin-top: 2em;
-  margin-bottom: 0;
-  font-size: 20px;
-  line-height: 1.58;
-  letter-spacing: -0.003em;
-  color: rgba(41, 41, 41, 1);
-  word-break: break-word;
-}
-
-.prose p:first-child {
-  margin-top: 0;
-}
-
-.dark .prose p {
-  color: rgba(242, 242, 242, 1);
-}
-
-/* Text emphasis */
-.prose strong, .prose b {
-  font-weight: 700;
-  color: inherit;
-}
-
-.prose em, .prose i {
-  font-style: italic;
-}
-
-/* Links - green underline */
 .prose a {
-  color: inherit;
-  text-decoration: none;
-  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.84) 100%);
-  background-repeat: repeat-x;
-  background-position: 0 95%;
-  background-size: 1px 1px;
-  padding-bottom: 1px;
+  @apply text-gold underline decoration-gold/40 underline-offset-4 transition-colors hover:decoration-gold;
 }
 
-.dark .prose a {
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.84) 100%);
-}
-
-.prose a:hover {
-  background-image: none;
-}
-
-/* Code -  style */
-.prose code {
-  background-color: rgba(242, 242, 242, 1);
-  padding: 3px 6px;
-  border-radius: 3px;
-  font-family: Menlo, Monaco, "Courier New", Courier, monospace;
-  font-size: 16px;
-  color: #292929;
-  letter-spacing: 0;
-}
-
-.dark .prose code {
-  background-color: rgba(41, 41, 41, 1);
-  color: #F2F2F2;
+.prose :not(pre) > code {
+  @apply rounded-sm border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] text-ink;
 }
 
 .prose pre {
-  background-color: rgba(242, 242, 242, 1);
-  padding: 20px;
-  border-radius: 4px;
-  overflow-x: auto;
-  margin-top: 2em;
-  margin-bottom: 2em;
-  font-size: 16px;
-  line-height: 1.45;
+  @apply my-6 overflow-x-auto rounded border border-line p-4 font-mono text-sm leading-6;
 }
+.prose pre code { @apply bg-transparent p-0 text-inherit; font-size: inherit; }
 
-.dark .prose pre {
-  background-color: rgba(41, 41, 41, 1);
-}
+.prose ul, .prose ol { margin: 0 0 1.2em; padding-left: 1.5em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li { margin: 0.35em 0; padding-left: 0.25em; }
+.prose li::marker { @apply text-ink-faint; }
+.prose li > p { margin: 0; }
 
-.prose pre code {
-  background-color: transparent;
-  padding: 0;
-  font-size: 16px;
-  color: rgba(41, 41, 41, 1);
-}
-
-.dark .prose pre code {
-  color: rgba(242, 242, 242, 1);
-}
-
-/* Lists -  style */
-.prose ul, .prose ol {
-  margin-top: 1.65em;
-  margin-bottom: 1.65em;
-  padding-left: 30px;
-}
-
-.prose li {
-  margin-top: 0.86em;
-  margin-bottom: 0.86em;
-  font-size: 20px;
-  line-height: 1.58;
-  letter-spacing: -0.003em;
-  color: rgba(41, 41, 41, 1);
-}
-
-.dark .prose li {
-  color: rgba(242, 242, 242, 1);
-}
-
-.prose ul {
-  list-style-type: disc;
-}
-
-.prose ol {
-  list-style-type: decimal;
-}
-
-.prose li::marker {
-  color: rgba(117, 117, 117, 1);
-}
-
-.dark .prose li::marker {
-  color: rgba(168, 168, 168, 1);
-}
-
-.prose li > p {
-  margin-top: 0.86em;
-  margin-bottom: 0.86em;
-}
-
-/* Blockquotes -  left border style */
 .prose blockquote {
-  border-left: 3px solid #292929;
-  padding-left: 23px;
-  margin-left: -23px;
-  margin-top: 1.58em;
-  margin-bottom: 1.58em;
-  font-size: 21px;
-  font-style: italic;
-  line-height: 1.58;
-  letter-spacing: -0.003em;
-  color: rgba(41, 41, 41, 1);
+  @apply my-6 rounded-r border-l-2 border-gold bg-surface-2 px-5 py-3 text-ink-muted;
 }
+.prose blockquote p:last-child { margin-bottom: 0; }
 
-.dark .prose blockquote {
-  border-left-color: #F2F2F2;
-  color: rgba(242, 242, 242, 1);
-}
-
-.prose blockquote p {
-  margin-top: 1.58em;
-  margin-bottom: 1.58em;
-}
-
-.prose blockquote p:first-child {
-  margin-top: 0;
-}
-
-.prose blockquote p:last-child {
-  margin-bottom: 0;
-}
-
-
-/* Images - style */
 .prose img {
-  width: 100%;
+  @apply my-6 rounded border border-line;
+  max-width: 100%;
   height: auto;
-  margin-top: 2em;
-  margin-bottom: 2em;
-  display: block;
-  object-fit: cover;
 }
+.prose figure { margin: 1.5em 0; }
 
-.prose figure {
-  margin-top: 2em;
-  margin-bottom: 2em;
-}
-
-.prose figcaption,
-.image-source {
-  text-align: center;
-  margin-top: 10px;
-  font-size: 14px;
-  line-height: 1.4;
-  color: rgba(117, 117, 117, 1);
-  font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  letter-spacing: 0;
-}
-
-.dark .prose figcaption,
-.dark .image-source {
-  color: rgba(168, 168, 168, 1);
-}
-
-/* Horizontal rule - three dots */
 .prose hr {
-  border: 0;
-  text-align: center;
-  margin-top: 2em;
-  margin-bottom: 2em;
-  height: auto;
+  @apply my-12 border-0 border-t border-line;
 }
 
-.prose hr::before {
-  content: '...';
-  display: inline-block;
-  font-size: 30px;
-  letter-spacing: 0.6em;
-  color: rgba(117, 117, 117, 1);
-  position: relative;
-  margin-left: 0.6em;
-}
-
-.dark .prose hr::before {
-  color: rgba(168, 168, 168, 1);
-}
-
-/* Tables - cleaner style */
 .prose table {
-  width: 100%;
-  margin-top: 2em;
-  margin-bottom: 2em;
-  border-collapse: collapse;
-  font-size: 18px;
-  line-height: 1.58;
+  @apply my-6 w-full border-collapse font-mono text-sm;
 }
-
 .prose th {
-  background-color: rgba(242, 242, 242, 1);
-  font-weight: 700;
-  padding: 12px 16px;
-  text-align: left;
-  border-bottom: 1px solid rgba(230, 230, 230, 1);
-  font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  @apply border-b border-line-strong bg-surface-2 px-3 py-2 text-left text-xs uppercase tracking-[0.04em] text-ink-muted;
+}
+.prose td { @apply border-b border-line px-3 py-2; }
+
+.image-source {
+  @apply -mt-4 mb-6 block text-center font-mono text-xs text-ink-faint;
 }
 
-.dark .prose th {
-  background-color: rgba(41, 41, 41, 1);
-  border-bottom-color: rgba(64, 64, 64, 1);
-}
-
-.prose td {
-  padding: 12px 16px;
-  border-bottom: 1px solid rgba(242, 242, 242, 1);
-}
-
-.dark .prose td {
-  border-bottom-color: rgba(64, 64, 64, 1);
-}
-
-.prose tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-/* Line clamp utilities */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -381,62 +223,8 @@
   overflow: hidden;
 }
 
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Scrollbar - subtle style */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.15);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 0, 0, 0.25);
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.25);
-}
-
-/* Reading progress - Medium's green */
-.reading-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(to right, #000 0%, #000 var(--scroll), transparent var(--scroll));
-  z-index: 1000;
-}
-
-.dark .reading-progress {
-  background: linear-gradient(to right, #fff 0%, #fff var(--scroll), transparent var(--scroll));
-}
-
-/* Selection color - yellow highlight */
-::selection {
-  background-color: #ffec99;
-  color: #000;
-}
-
-.dark ::selection {
-  background-color: #ffec99;
-  color: #000;
-}
+/* Scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgb(var(--bg)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--line)); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--line-strong)); }

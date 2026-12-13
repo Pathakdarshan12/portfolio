@@ -13,18 +13,18 @@ const { code, lang = 'plaintext', title } = Astro.props;
 const trimmed = code.trim();
 ---
 
-<div class="code-block-wrapper my-6">
+<div class="code-block-wrapper not-prose my-6">
   {title && (
-    <div class="flex items-center justify-between bg-gray-800 text-gray-200 px-4 py-2 rounded-t-lg border-b border-gray-700">
-      <span class="text-sm font-mono">{title}</span>
-      <span class="text-xs text-gray-400 uppercase">{lang}</span>
+    <div class="flex items-center justify-between rounded-t border border-b-0 border-line bg-surface-2 px-4 py-2 font-mono">
+      <span class="text-[13px] text-ink">{title}</span>
+      <span class="text-xs uppercase text-ink-muted">{lang}</span>
     </div>
   )}
-  <div class:list={['code-block', title ? 'rounded-b-lg' : 'rounded-lg']}>
+  <div class:list={['code-block border border-line', title ? 'rounded-b' : 'rounded']}>
     <Code code={trimmed} lang={lang as any} theme="github-dark" wrap />
     <button
       type="button"
-      class="copy-button absolute top-2 right-2 bg-gray-700 hover:bg-gray-600 text-gray-200 px-3 py-1 rounded text-sm"
+      class="copy-button absolute right-2 top-2 rounded-sm border border-line-strong bg-surface-2 px-2.5 py-1 font-mono text-xs text-ink hover:border-gold"
       data-code={trimmed}
       aria-label="Copy code to clipboard"
     >
@@ -43,6 +43,7 @@ const trimmed = code.trim();
 
   .code-block :global(pre) {
     margin: 0;
+    border: 0;
     padding: 1rem;
     border-radius: 0;
     tab-size: 2;
@@ -59,7 +60,8 @@ const trimmed = code.trim();
   }
 
   .copy-button.copied {
-    background-color: #10b981;
+    color: rgb(var(--success));
+    border-color: rgb(var(--success));
   }
 </style>
 

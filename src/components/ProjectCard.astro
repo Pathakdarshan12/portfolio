@@ -1,0 +1,56 @@
+---
+// Model card (design.md §10.6): header, summary, mini pipeline, spec strip, chips, links.
+import Lineage from './Lineage.astro';
+import Icon from './ui/Icon.astro';
+import StatusChip from './ui/StatusChip.astro';
+import { projectPipeline } from '../lib/diagram';
+import { statusMeta, type Project } from '../data/profile';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const domainTone = p.domain === 'Data Engineering' ? 'gold' : p.domain === 'Analytics Engineering' ? 'silver' : 'bronze';
+---
+
+<article id={p.slug} data-domain={p.domain} class="project panel reveal flex scroll-mt-24 flex-col p-5 transition-colors duration-fast hover:border-line-strong">
+  <div class="flex flex-wrap items-center gap-2">
+    <StatusChip tone={domainTone} label={p.domain} glyph="" />
+    <StatusChip tone={statusMeta[p.status].tone} label={statusMeta[p.status].label} />
+  </div>
+  <h2 class="mt-3 flex items-center gap-2 font-display text-[26px] font-bold leading-8">
+    <a href={`${base}projects/${p.slug}`} class="hover:underline">{p.name} <span aria-hidden="true" class="text-ink-muted">→</span></a>
+  </h2>
+  <p class="mt-1.5 font-mono text-[13px] leading-6 text-ink-muted">{p.summary}</p>
+
+  <div class="canvas-grid mt-4 rounded border border-line bg-surface-2/40 p-3">
+    <Lineage diagram={projectPipeline(p.pipeline)} label={`${p.name} pipeline`} />
+  </div>
+
+  <dl class="mt-4 grid grid-cols-2 border-y border-line py-3 sm:grid-cols-4">
+    {p.specs.map((s, i) => (
+      <div class:list={['px-3 py-1', i > 0 && 'sm:border-l sm:border-line', i % 2 === 1 && 'border-l border-line']}>
+        <dt class="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">{s.label}</dt>
+        <dd class="mt-1 font-mono text-[14px]">{s.value}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <ul class="mt-4 flex flex-wrap gap-2" role="list">
+    {p.stack.map((t) => <li class="chip">{t}</li>)}
+  </ul>
+
+  <div class="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 font-mono text-[13px]" style="margin-top: 1rem">
+    {p.repo && (
+      <a href={p.repo} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-ink hover:text-gold">
+        <Icon name="github" size={16} /> Repo <span aria-hidden="true">↗</span>
+      </a>
+    )}
+    {p.caseStudy && (
+      <a href={`${base}blog/${p.caseStudy}`} class="inline-flex items-center gap-2 text-ink hover:text-gold">
+        <Icon name="file" size={16} /> Read case study
+      </a>
+    )}
+  </div>
+</article>

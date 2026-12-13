@@ -1,0 +1,145 @@
+---
+// Code panel (spec §4.2 · 05): file tabs, line gutter with numbered markers,
+// annotation column (below the code on mobile), collapsed to 18 lines, copy button.
+import { Code } from 'astro:components';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  files: { file: string; lang: string; code: string; notes?: { line: number; text: string }[] }[];
+}
+const { files } = Astro.props;
+const COLLAPSED = 18;
+const circled = (n: number) => String.fromCodePoint(0x2460 + n - 1); // ① ② ③ …
+const uid = `cp-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class="cp panel overflow-hidden" data-cp>
+  <div class="flex items-stretch justify-between border-b border-line bg-surface-2">
+    <div class="flex overflow-x-auto" role="tablist" aria-label="Source files">
+      {files.map((f, i) => (
+        <button
+          type="button" role="tab" id={`${uid}-t${i}`} aria-controls={`${uid}-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}
+          class="cp-tab h-10 shrink-0 whitespace-nowrap border-b-2 border-r border-r-line px-4 font-mono text-[12px]"
+        >{f.file}</button>
+      ))}
+    </div>
+  </div>
+
+  {files.map((f, i) => {
+    const code = f.code.trim();
+    const lines = code.split('\n').length;
+    const notes = (f.notes ?? []).map((n, k) => ({ ...n, mark: circled(k + 1) }));
+    const markAt = new Map(notes.map((n) => [n.line, n.mark]));
+    const long = lines > COLLAPSED;
+    return (
+      <div role="tabpanel" id={`${uid}-p${i}`} aria-labelledby={`${uid}-t${i}`} hidden={i !== 0} class="cp-panel" data-key={`cp:${f.file}`}>
+        <div class:list={['grid', notes.length && 'md:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]']}>
+          <div class="relative min-w-0 border-line md:border-r">
+            <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
+              <span>{f.lang} · {lines} lines</span>
+              <button type="button" class="cp-copy inline-flex items-center gap-1.5 rounded-sm px-2 py-1 hover:text-ink" data-code={code} aria-label={`Copy ${f.file}`}>
+                <Icon name="copy" size={13} /><span class="cp-copy-label">copy</span>
+              </button>
+            </div>
+            <div class:list={['cp-body relative overflow-hidden', long && 'is-collapsed']} style={`--rows:${COLLAPSED}`}>
+              <div class="flex bg-[#0d1117]">
+                <ol class="cp-gutter shrink-0 select-none py-3 pl-3 pr-2 text-right font-mono text-[12px] text-[#6e7681]" aria-hidden="true">
+                  {Array.from({ length: lines }, (_, l) => (
+                    <li class="flex h-6 items-center justify-end gap-1.5">
+                      {markAt.has(l + 1) && <span class="text-[13px] text-gold">{markAt.get(l + 1)}</span>}
+                      <span class="w-5">{l + 1}</span>
+                    </li>
+                  ))}
+                </ol>
+                <div class="min-w-0 flex-1 overflow-x-auto">
+                  <Code code={code} lang={f.lang as any} theme="github-dark" />
+                </div>
+              </div>
+              {long && <div class="cp-fade pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0d1117] to-transparent"></div>}
+            </div>
+            {long && (
+              <button type="button" class="cp-expand flex w-full items-center justify-center gap-1.5 border-t border-line py-2 font-mono text-[12px] text-ink-muted hover:text-ink" aria-expanded="false">
+                <Icon name="chevron-down" size={14} /><span>Expand · {lines} lines</span>
+              </button>
+            )}
+          </div>
+          {notes.length > 0 && (
+            <ol class="space-y-4 border-t border-line p-4 md:border-t-0" aria-label={`Notes on ${f.file}`}>
+              {notes.map((n) => (
+                <li class="grid grid-cols-[22px_1fr] gap-2 text-sm leading-6">
+                  <span class="font-mono text-gold" aria-hidden="true">{n.mark}</span>
+                  <span>
+                    <span class="font-mono text-[11px] text-ink-faint">line {n.line}</span>
+                    <span class="block text-ink-muted">{n.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .cp-tab[aria-selected='true'] { border-bottom-color: rgb(var(--gold)); color: rgb(var(--text)); background: rgb(var(--surface-1)); }
+  .cp-tab[aria-selected='false'] { border-bottom-color: transparent; color: rgb(var(--text-muted)); }
+  .cp-body :global(pre) { margin: 0; padding: 0.75rem 1rem 0.75rem 0.5rem; border: 0; border-radius: 0; font-size: 12.5px; line-height: 1.5rem; background: transparent !important; overflow: visible; }
+  .cp-body.is-collapsed { max-height: calc(var(--rows) * 1.5rem + 1.5rem); }
+  .cp-body:not(.is-collapsed) .cp-fade { display: none; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cp]').forEach((cp) => {
+    const tabs = [...cp.querySelectorAll<HTMLButtonElement>('.cp-tab')];
+    const panels = [...cp.querySelectorAll<HTMLElement>('.cp-panel')];
+    const select = (i: number) => {
+      tabs.forEach((t, k) => {
+        t.setAttribute('aria-selected', String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+      });
+      panels.forEach((p, k) => (p.hidden = k !== i));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const n = (i + d + tabs.length) % tabs.length;
+        select(n);
+        tabs[n].focus();
+      });
+    });
+
+    panels.forEach((p) => {
+      const body = p.querySelector<HTMLElement>('.cp-body');
+      const btn = p.querySelector<HTMLButtonElement>('.cp-expand');
+      if (!body || !btn) return;
+      const label = btn.querySelector('span')!;
+      const total = label.textContent!.split('·')[1];
+      const set = (open: boolean) => {
+        body.classList.toggle('is-collapsed', !open);
+        btn.setAttribute('aria-expanded', String(open));
+        label.textContent = open ? 'Collapse' : `Expand ·${total}`;
+        btn.querySelector('svg')?.classList.toggle('rotate-180', open);
+        sessionStorage.setItem(p.dataset.key!, open ? '1' : '0');
+      };
+      if (sessionStorage.getItem(p.dataset.key!) === '1') set(true);
+      btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    });
+
+    cp.querySelectorAll<HTMLButtonElement>('.cp-copy').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const label = b.querySelector('.cp-copy-label')!;
+        try {
+          await navigator.clipboard.writeText(b.dataset.code ?? '');
+          label.textContent = 'copied';
+        } catch {
+          label.textContent = 'failed';
+        }
+        setTimeout(() => (label.textContent = 'copy'), 1800);
+      })
+    );
+  });
+</script>

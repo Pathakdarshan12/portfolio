@@ -1,35 +1,33 @@
 ---
-const base = import.meta.env.BASE_URL;
+import Icon from './ui/Icon.astro';
+import { profile } from '../data/profile';
+
+const links = [
+  { href: profile.social.github, icon: 'github', label: 'GitHub' },
+  { href: profile.social.linkedin, icon: 'linkedin', label: 'LinkedIn' },
+  { href: `mailto:${profile.email}`, icon: 'mail', label: 'Email' },
+];
 ---
 
-<footer class="border-t border-gray-200 dark:border-gray-800 mt-20 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm">
-  <div class="max-w-6xl mx-auto px-4 py-12">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-      <div>
-        <h3 class="text-xl font-bold text-gray-900 dark:text-gray-100 mb-4">Darshan Pathak</h3>
-        <p class="text-gray-600 dark:text-gray-400">
-          Data Quality Analyst building production-grade data platforms and unified Lambda architectures.
-        </p>
-      </div>
-      <div>
-        <h4 class="font-semibold mb-4 text-gray-900 dark:text-gray-100">Quick Links</h4>
-        <ul class="space-y-2">
-          <li><a href={`${base}about`} class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">About</a></li>
-          <li><a href={`${base}projects`} class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Projects</a></li>
-          <li><a href={`${base}blog`} class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Blog</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 class="font-semibold mb-4 text-gray-900 dark:text-gray-100">Connect</h4>
-        <ul class="space-y-2">
-          <li><a href="https://github.com/Pathakdarshan12" target="_blank" rel="noopener noreferrer" class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/pathakdarshan12" target="_blank" rel="noopener noreferrer" class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">LinkedIn</a></li>
-          <li><a href="https://medium.com/@pathak12darshan" target="_blank" rel="noopener noreferrer" class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Medium</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="text-center pt-8 border-t border-gray-200 dark:border-gray-800">
-      <p class="text-gray-600 dark:text-gray-400">&copy; {new Date().getFullYear()} Darshan Pathak. All rights reserved.</p>
-    </div>
+<footer class="mt-16 border-t border-line">
+  <div class="mx-auto flex max-w-container flex-col gap-4 px-4 py-6 font-mono text-[13px] text-ink-muted sm:flex-row sm:items-center sm:justify-between lg:px-6">
+    <p class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span>&copy; {new Date().getFullYear()} {profile.name}</span>
+      <span class="hidden text-line-strong sm:inline" aria-hidden="true">|</span>
+      <span>Built with Astro + Tailwind</span>
+    </p>
+    <ul class="flex items-center gap-5" role="list">
+      {links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            class="inline-flex items-center gap-2 hover:text-ink"
+            {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            <Icon name={l.icon} size={18} /> {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </footer>

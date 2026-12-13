@@ -1,239 +1,45 @@
 ---
+// Callout for MDX posts. Status is shown with glyph + label + colour (design.md §6.3).
+interface Props {
+  type?: 'info' | 'warning' | 'danger' | 'success';
+  title?: string;
+}
+
 const { type = 'info', title } = Astro.props;
 
-const icons = {
-  info: '💡',
-  warning: '⚠️',
-  danger: '🚨',
-  success: '✅'
-};
+const meta = {
+  info: { glyph: '●', label: 'note', tone: 'border-silver bg-silver/10 [--tone:var(--silver)]' },
+  warning: { glyph: '!', label: 'warn', tone: 'border-warning bg-warning/10 [--tone:var(--warning)]' },
+  danger: { glyph: '✕', label: 'fail', tone: 'border-danger bg-danger/10 [--tone:var(--danger)]' },
+  success: { glyph: '✓', label: 'pass', tone: 'border-success bg-success/10 [--tone:var(--success)]' },
+}[type];
 ---
 
-<div class={`callout callout-${type}`}>
-  <div class="callout-inner">
-    <span class="callout-icon" aria-hidden="true">
-      {icons[type]}
-    </span>
-    <div class="callout-body">
-      {title && (
-        <h4 class="callout-title">{title}</h4>
-      )}
-      <div class="callout-content">
-        <slot />
-      </div>
-    </div>
+<aside class={`callout not-prose my-8 rounded-r border-l-2 px-5 py-4 ${meta.tone}`} role="note">
+  <p class="callout-label font-mono text-xs font-medium uppercase tracking-[0.06em]">
+    <span aria-hidden="true">{meta.glyph}</span> {meta.label}{title && <span class="normal-case tracking-normal text-ink"> · {title}</span>}
+  </p>
+  <div class="callout-body mt-2 text-[16px] leading-[26px] text-ink">
+    <slot />
   </div>
-</div>
+</aside>
 
 <style>
-  .callout {
-    margin: 2em 0;
-    border-radius: 4px;
-    overflow: hidden;
-    font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  .callout-label {
+    color: rgb(var(--tone));
   }
-
-  .callout-inner {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 20px 24px;
-  }
-
-  .callout-icon {
-    font-size: 24px;
-    line-height: 1;
-    flex-shrink: 0;
-  }
-
-  .callout-body {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .callout-title {
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1.4;
-    margin: 0 0 8px 0;
-    font-family: sohne, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  }
-
-  .callout-content {
-    font-size: 16px;
-    line-height: 1.6;
-  }
-
-  .callout-content :global(p) {
+  .callout-body :global(p) {
     margin: 0;
-    font-family: charter, Georgia, Cambria, "Times New Roman", Times, serif;
-    font-size: 18px;
-    line-height: 1.58;
   }
-
-  .callout-content :global(p + p) {
-    margin-top: 1em;
+  .callout-body :global(p + p) {
+    margin-top: 0.75em;
   }
-
-  .callout-content :global(p:first-child) {
-    margin-top: 0;
-  }
-
-  .callout-content :global(p:last-child) {
-    margin-bottom: 0;
-  }
-
-  .callout-content :global(strong) {
-    font-weight: 700;
-  }
-
-  .callout-content :global(a) {
-    color: inherit;
-    text-decoration: underline;
-  }
-
-  .callout-content :global(code) {
-    background-color: rgba(0, 0, 0, 0.05);
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-family: Menlo, Monaco, "Courier New", monospace;
-    font-size: 15px;
-  }
-
-  /* Info style */
-  .callout-info {
-    background-color: rgba(236, 246, 255, 1);
-    border-left: 4px solid rgba(59, 130, 246, 1);
-  }
-
-  .callout-info .callout-title {
-    color: rgba(30, 64, 175, 1);
-  }
-
-  .callout-info .callout-content {
-    color: rgba(30, 58, 138, 1);
-  }
-
-  /* Warning style */
-  .callout-warning {
-    background-color: rgba(254, 252, 232, 1);
-    border-left: 4px solid rgba(234, 179, 8, 1);
-  }
-
-  .callout-warning .callout-title {
-    color: rgba(133, 77, 14, 1);
-  }
-
-  .callout-warning .callout-content {
-    color: rgba(113, 63, 18, 1);
-  }
-
-  /* Danger style */
-  .callout-danger {
-    background-color: rgba(254, 242, 242, 1);
-    border-left: 4px solid rgba(239, 68, 68, 1);
-  }
-
-  .callout-danger .callout-title {
-    color: rgba(153, 27, 27, 1);
-  }
-
-  .callout-danger .callout-content {
-    color: rgba(127, 29, 29, 1);
-  }
-
-  /* Success style */
-  .callout-success {
-    background-color: rgba(240, 253, 244, 1);
-    border-left: 4px solid rgba(34, 197, 94, 1);
-  }
-
-  .callout-success .callout-title {
-    color: rgba(20, 83, 45, 1);
-  }
-
-  .callout-success .callout-content {
-    color: rgba(22, 101, 52, 1);
-  }
-
-  /* Dark mode */
-  :global(.dark) .callout-info {
-    background-color: rgba(30, 58, 138, 1);
-    border-left-color: rgba(96, 165, 250, 1);
-  }
-
-  :global(.dark) .callout-info .callout-title {
-    color: rgba(191, 219, 254, 1);
-  }
-
-  :global(.dark) .callout-info .callout-content {
-    color: rgba(219, 234, 254, 1);
-  }
-
-  :global(.dark) .callout-warning {
-    background-color: rgba(113, 63, 18, 1);
-    border-left-color: rgba(250, 204, 21, 1);
-  }
-
-  :global(.dark) .callout-warning .callout-title {
-    color: rgba(254, 249, 195, 1);
-  }
-
-  :global(.dark) .callout-warning .callout-content {
-    color: rgba(254, 252, 232, 1);
-  }
-
-  :global(.dark) .callout-danger {
-    background-color: rgba(127, 29, 29, 1);
-    border-left-color: rgba(248, 113, 113, 1);
-  }
-
-  :global(.dark) .callout-danger .callout-title {
-    color: rgba(254, 226, 226, 1);
-  }
-
-  :global(.dark) .callout-danger .callout-content {
-    color: rgba(254, 242, 242, 1);
-  }
-
-  :global(.dark) .callout-success {
-    background-color: rgba(22, 101, 52, 1);
-    border-left-color: rgba(74, 222, 128, 1);
-  }
-
-  :global(.dark) .callout-success .callout-title {
-    color: rgba(220, 252, 231, 1);
-  }
-
-  :global(.dark) .callout-success .callout-content {
-    color: rgba(240, 253, 244, 1);
-  }
-
-  :global(.dark) .callout-content :global(code) {
-    background-color: rgba(255, 255, 255, 0.1);
-  }
-
-  /* Responsive */
-  @media (max-width: 768px) {
-    .callout-inner {
-      padding: 16px 20px;
-      gap: 12px;
-    }
-
-    .callout-icon {
-      font-size: 20px;
-    }
-
-    .callout-title {
-      font-size: 16px;
-    }
-
-    .callout-content {
-      font-size: 15px;
-    }
-
-    .callout-content :global(p) {
-      font-size: 16px;
-    }
+  .callout-body :global(code) {
+    font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+    font-size: 0.85em;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgb(var(--surface-2));
+    border: 1px solid rgb(var(--line));
   }
 </style>

@@ -1,0 +1,57 @@
+---
+// Quality & testing (spec §4.2 · 06): counters, checks table, optional CI lane.
+import type { ProjectDoc } from '../../data/projectDocs';
+type Checks = NonNullable<ProjectDoc['checks']>;
+interface Props {
+  checks: Checks;
+}
+const { checks } = Astro.props;
+const glyph = { pass: ['✓', 'text-success'], warn: ['!', 'text-warning'], fail: ['✕', 'text-danger'] } as const;
+---
+
+{checks.counters.length > 0 && (
+  <dl class="mb-5 flex flex-wrap gap-x-10 gap-y-4">
+    {checks.counters.map((c) => (
+      <div>
+        <dd class="font-display text-2xl font-semibold tabular-nums text-ink">{c.value}</dd>
+        <dt class="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">{c.label}</dt>
+      </div>
+    ))}
+  </dl>
+)}
+
+{checks.rows.length > 0 && (
+  <div class="panel relative overflow-x-auto">
+    <table class="data-table min-w-[560px]">
+      <thead>
+        <tr><th scope="col">check</th><th scope="col">layer</th><th scope="col">type</th><th scope="col" class="num">count</th><th scope="col"><span class="sr-only">status</span></th></tr>
+      </thead>
+      <tbody>
+        {checks.rows.map((r) => (
+          <tr>
+            <td class="text-ink">{r.name}</td>
+            <td class="text-ink-muted">{r.layer}</td>
+            <td><span class="inline-flex h-6 items-center rounded-sm border border-line px-2 text-[11px] uppercase tracking-[0.04em] text-ink-muted">{r.type}</span></td>
+            <td class="num text-ink-muted">{r.count ?? '—'}</td>
+            <td class:list={['w-10 text-center', glyph[r.status][1]]} aria-label={r.status}>{glyph[r.status][0]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+
+{checks.ciLane && (
+  <div class="canvas-grid panel mt-5 p-5">
+    <p class="mb-4 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">CI lane</p>
+    <ol class="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+      {checks.ciLane.map((s, i) => (
+        <li class="flex flex-col items-center gap-2 sm:flex-1 sm:flex-row">
+          {i > 0 && <span aria-hidden="true" class="font-mono text-ink-faint sm:hidden">↓</span>}
+          {i > 0 && <span aria-hidden="true" class="hidden h-px flex-1 bg-line-strong sm:block"></span>}
+          <span class:list={['w-full rounded border bg-surface-1 px-3 py-2 text-center font-mono text-[12px] sm:w-auto sm:whitespace-nowrap', s === 'gate' ? 'border-gold text-gold' : 'border-line-strong text-ink']}>{s}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+)}

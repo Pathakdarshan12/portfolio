@@ -1,200 +1,154 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Lineage from '../components/Lineage.astro';
+import Icon from '../components/ui/Icon.astro';
+import StatusChip from '../components/ui/StatusChip.astro';
+import { portfolioLineage } from '../lib/diagram';
+import { projects, alsoBuilt, statusMeta } from '../data/profile';
+
+const domains = [...new Set(projects.map((p) => p.domain))];
+const lineage = portfolioLineage(projects, (slug) => `${import.meta.env.BASE_URL}projects/${slug}`);
+const byDate = [...projects].sort((a, b) => b.date.localeCompare(a.date));
+const glyph = { prod: '✓', personal: '●', synthetic: '○', wip: '!' } as const;
 ---
 
-<BaseLayout
-  title="Projects"
-  description="Data engineering and analytics projects by Darshan Pathak"
->
-  <div class="max-w-6xl mx-auto px-4 py-12">
-    <!-- Header -->
-    <div class="mb-12">
-      <h1 class="text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-gray-100">
-        Projects
-      </h1>
-      <p class="text-xl text-gray-600 dark:text-gray-400">
-        Production-grade data platforms and engineering solutions
+<BaseLayout title="Projects & Lineage" description="Data engineering, analytics engineering and data quality projects by Darshan Pathak, from ingestion to analytics-ready models.">
+  <header class="flex flex-wrap items-end justify-between gap-6">
+    <div>
+      <p class="eyebrow">// [02] Projects</p>
+      <h1 class="mt-2 font-display text-[40px] font-bold leading-[48px] tracking-[-0.015em]">Projects &amp; Lineage</h1>
+      <p class="mt-2 max-w-[70ch] font-mono text-[13px] leading-6 text-ink-muted">
+        End-to-end data systems, from ingestion to trusted, analytics-ready models.
       </p>
     </div>
 
-    <!-- Projects Grid -->
-    <div class="space-y-12">
-
-      <!-- DataVelocity Project -->
-      <article class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div class="p-8">
-          <div class="flex items-start justify-between mb-4">
-            <h2 class="text-3xl font-bold text-gray-900 dark:text-gray-100">
-              DataVelocity
-            </h2>
-            <a
-              href="https://github.com/Pathakdarshan12/DataVelocity-metadata-driven-lambda-platform"
-              target="_blank"
-              class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
-            >
-              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-              </svg>
-            </a>
-          </div>
-
-          <p class="text-lg text-gray-600 dark:text-gray-400 mb-6">
-            Unified Lambda architecture that processes CSV batch loads AND real-time Kafka events through identical transformation logic. Same validation rules. Same SCD Type 2 procedures. Same quality gates. One codebase.
-          </p>
-
-          <div class="mb-6">
-            <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-gray-100">Key Achievements</h3>
-            <ul class="space-y-2 text-gray-600 dark:text-gray-400">
-              <li class="flex items-start gap-2">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-                <span>Zero logic duplication - One SP_ORDER_BRONZE_TO_SILVER handles both CSV and Kafka</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-                <span>95%+ data quality with identical validation rules across ingestion modes</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-                <span>Sub-15 second streaming latency (Kafka → Gold layer with full DQ checks)</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-                <span>Metadata-driven validation framework with 50+ configurable rules</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-                <span>20+ analytics mart tables with interactive Streamlit dashboard</span>
-              </li>
-            </ul>
-          </div>
-
-          <div class="mb-6">
-            <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-gray-100">Tech Stack</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">Snowflake</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">Apache Kafka</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">dbt</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">Python</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">Streamlit</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">Docker</span>
-            </div>
-          </div>
-
-          <div class="flex gap-4">
-            <a
-              href="https://github.com/Pathakdarshan12/DataVelocity-metadata-driven-lambda-platform"
-              target="_blank"
-              class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
-            >
-              View on GitHub
-            </a>
-            <a
-              href={`${import.meta.env.BASE_URL}blog/datavelocity`}
-              class="px-6 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg font-semibold border-2 border-gray-200 dark:border-gray-600 hover:border-blue-500 dark:hover:border-blue-500 transition-all"
-            >
-              Read Blogs
-            </a>
-          </div>
-        </div>
-      </article>
-
-      <!-- IsoMetrics Healthcare Project -->
-      <article class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div class="p-8">
-          <div class="flex items-start justify-between mb-4">
-            <h2 class="text-3xl font-bold text-gray-900 dark:text-gray-100">
-              IsoMetrics Healthcare
-            </h2>
-            <a
-              href="https://github.com/Pathakdarshan12"
-              target="_blank"
-              class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
-            >
-              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-              </svg>
-            </a>
-          </div>
-
-          <p class="text-lg text-gray-600 dark:text-gray-400 mb-6">
-            Multi-tenant SaaS analytics platform using dbt and Snowflake with row-level security, SCD Type 2 snapshots, CI/CD pipelines, and SLA-based observability.
-          </p>
-
-          <div class="mb-6">
-            <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-gray-100">Key Features</h3>
-            <ul class="space-y-2 text-gray-600 dark:text-gray-400">
-              <li class="flex items-start gap-2">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-                <span>Row-level security enforcing tenant isolation at the data layer</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-                <span>SCD Type 2 dimensional modeling for complete historical tracking</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-                <span>Automated CI/CD with dbt test coverage and deployment gates</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-                <span>SLA tracking with automated alerting for pipeline failures</span>
-              </li>
-            </ul>
-          </div>
-
-          <div class="mb-6">
-            <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-gray-100">Tech Stack</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">Snowflake</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">dbt</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">Python</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">CI/CD</span>
-              <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium">Power BI</span>
-            </div>
-          </div>
-
-          <a
-            href="https://github.com/Pathakdarshan12"
-            target="_blank"
-            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors inline-block"
-          >
-            View on GitHub
-          </a>
-        </div>
-      </article>
-
-      <!-- More Projects Section -->
-      <div class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-xl p-8 text-center border border-gray-200 dark:border-gray-700">
-        <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100">More Projects Coming Soon</h3>
-        <p class="text-gray-600 dark:text-gray-400 mb-6">
-          Working on additional data engineering and analytics projects. Check back soon or explore my GitHub for more.
-        </p>
-        <a
-          href="https://github.com/Pathakdarshan12"
-          target="_blank"
-          class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors inline-block"
-        >
-          View GitHub Profile
-        </a>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- View toggle: Graph | List (state kept in ?view=) -->
+      <div class="inline-flex rounded border border-line p-0.5" role="group" aria-label="View">
+        <button type="button" data-view="graph" class="view-btn inline-flex h-9 items-center gap-2 rounded-sm px-3 font-mono text-[13px]" aria-pressed="true">
+          <Icon name="lineage" size={16} /> Graph
+        </button>
+        <button type="button" data-view="list" class="view-btn inline-flex h-9 items-center gap-2 rounded-sm px-3 font-mono text-[13px]" aria-pressed="false">
+          <Icon name="list" size={16} /> List
+        </button>
+      </div>
+      <span class="hidden h-8 w-px bg-line sm:block" aria-hidden="true"></span>
+      <!-- Domain filter -->
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by domain">
+        <button type="button" data-domain="all" class="domain-btn chip h-9 px-3" aria-pressed="true">All</button>
+        {domains.map((d) => (
+          <button type="button" data-domain={d} class="domain-btn chip h-9 px-3" aria-pressed="false">{d}</button>
+        ))}
       </div>
     </div>
+  </header>
+
+  <!-- Graph view -->
+  <div data-panel="graph" class="mt-6 space-y-6">
+    <div class="grid gap-6 xl:grid-cols-2">
+      {projects.map((p) => <ProjectCard project={p} />)}
+    </div>
+
+    <section class="panel reveal" aria-labelledby="lineage-title">
+      <div class="panel-header flex-wrap">
+        <h2 id="lineage-title" class="flex items-center gap-3"><Icon name="lineage" size={18} class="text-gold" /> Project lineage</h2>
+        <ul class="flex flex-wrap items-center gap-4 font-mono text-[11px] normal-case tracking-normal text-ink-muted" role="list" aria-label="Legend">
+          <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-bronze"></span> Source / Input</li>
+          <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-silver"></span> Transform / Model</li>
+          <li class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-gold"></span> Project / Output</li>
+        </ul>
+      </div>
+      <div class="canvas-grid overflow-x-auto p-4">
+        <div class="sm:min-w-[720px]">
+          <Lineage diagram={lineage} label="How the projects connect: data sources feed each project, projects use shared core technologies, which serve analytics and reporting" />
+        </div>
+      </div>
+      <p class="hidden border-t border-line px-4 py-2.5 font-mono text-xs text-ink-muted sm:block">Hover a node to trace its lineage. Select a project to jump to its card.</p>
+    </section>
   </div>
+
+  <!-- List view: run log -->
+  <section data-panel="list" class="panel mt-6 hidden" aria-label="Projects as a run log">
+    <div class="panel-header"><span class="flex items-center gap-3"><Icon name="terminal" size={18} class="text-gold" /> Run log</span></div>
+    <ul class="divide-y divide-line" role="list">
+      {byDate.map((p) => (
+        <li class="project" data-domain={p.domain}>
+          <a href={`#${p.slug}`} data-to-graph class="group grid grid-cols-[24px_1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 font-mono text-[13px] hover:bg-surface-2 md:grid-cols-[24px_220px_200px_1fr_110px_16px]">
+            <span class:list={[p.status === 'prod' ? 'text-success' : 'text-silver']} aria-hidden="true">{glyph[p.status]}</span>
+            <span class="font-medium text-ink group-hover:underline">{p.name}</span>
+            <span class="hidden md:block"><StatusChip tone={statusMeta[p.status].tone} label={p.domain} glyph="" /></span>
+            <span class="col-start-2 truncate text-ink-muted md:col-start-auto">{p.stack.slice(0, 4).join(' · ')}</span>
+            <time class="col-start-3 row-start-1 tabular-nums text-ink-muted md:col-start-auto md:row-start-auto">{p.date}</time>
+            <span class="hidden text-ink-muted md:block" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {alsoBuilt.length > 0 && (
+    <details class="panel group mt-6">
+      <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-mono text-[15px]">
+        <Icon name="chevron" size={18} class="text-ink-muted transition-transform group-open:rotate-90" />
+        Also built <span class="text-ink-muted">· ML, NLP, analysis</span>
+        <span class="ml-auto text-ink-muted">[{alsoBuilt.length}]</span>
+      </summary>
+      <ul class="divide-y divide-line border-t border-line" role="list">
+        {alsoBuilt.map((a) => (
+          <li class="flex flex-wrap items-center gap-3 px-5 py-3 font-mono text-[13px]">
+            <StatusChip tone="bronze" label={a.kind} glyph="" />
+            {a.url ? <a href={a.url} target="_blank" rel="noopener noreferrer" class="hover:underline">{a.name} ↗</a> : <span>{a.name}</span>}
+            <span class="text-ink-muted">{a.summary}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
 </BaseLayout>
+
+<style>
+  .view-btn[aria-pressed='true'] {
+    background: rgb(var(--gold) / 0.12);
+    color: rgb(var(--gold));
+    outline: 1px solid rgb(var(--gold) / 0.5);
+  }
+  .view-btn[aria-pressed='false'] {
+    color: rgb(var(--text-muted));
+  }
+  .domain-btn[aria-pressed='true'] {
+    border-color: rgb(var(--gold) / 0.5);
+    color: rgb(var(--gold));
+    background: rgb(var(--gold) / 0.12);
+  }
+</style>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const panels = document.querySelectorAll<HTMLElement>('[data-panel]');
+  const viewBtns = document.querySelectorAll<HTMLButtonElement>('.view-btn');
+  const domainBtns = document.querySelectorAll<HTMLButtonElement>('.domain-btn');
+
+  const setView = (view: string, push = true) => {
+    panels.forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== view));
+    viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    if (push) {
+      params.set('view', view);
+      history.replaceState(null, '', `?${params}${location.hash}`);
+    }
+  };
+
+  const setDomain = (domain: string) => {
+    domainBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.domain === domain)));
+    document.querySelectorAll<HTMLElement>('.project').forEach((el) => {
+      el.classList.toggle('hidden', domain !== 'all' && el.dataset.domain !== domain);
+    });
+  };
+
+  viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view!)));
+  domainBtns.forEach((b) => b.addEventListener('click', () => setDomain(b.dataset.domain!)));
+  // List rows link to the card in graph view
+  document.querySelectorAll('[data-to-graph]').forEach((a) => a.addEventListener('click', () => setView('graph')));
+
+  setView(params.get('view') === 'list' ? 'list' : 'graph', false);
+</script>

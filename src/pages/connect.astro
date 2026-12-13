@@ -1,0 +1,159 @@
+---
+// Contact as the pipeline's sink (design.md §11.7). The site is static, so the form
+// composes an email in the visitor's mail app instead of posting to a server.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/ui/Icon.astro';
+import StatusChip from '../components/ui/StatusChip.astro';
+import { profile } from '../data/profile';
+
+const rows = [
+  { key: 'email', value: profile.email, href: `mailto:${profile.email}`, icon: 'mail' },
+  { key: 'github', value: profile.social.github.replace('https://', ''), href: profile.social.github, icon: 'github' },
+  { key: 'linkedin', value: profile.social.linkedin.replace('https://www.', ''), href: profile.social.linkedin, icon: 'linkedin' },
+  { key: 'medium', value: profile.social.medium.replace('https://', ''), href: profile.social.medium, icon: 'medium' },
+  { key: 'location', value: profile.location, icon: 'pin' },
+];
+---
+
+<BaseLayout title="Connect" description={`Get in touch with ${profile.name}: email, GitHub, LinkedIn and Medium.`}>
+  <header>
+    <p class="eyebrow">// [05] Connect</p>
+    <h1 class="mt-2 font-display text-[40px] font-bold leading-[48px] tracking-[-0.015em]">Load target</h1>
+    <p class="mt-2 font-mono text-[13px] text-ink-muted">Every pipeline ends somewhere. This one ends in my inbox.</p>
+  </header>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <!-- Connection details -->
+    <section class="panel h-fit" aria-labelledby="conn-title">
+      <div class="panel-header">
+        <h2 id="conn-title" class="flex items-center gap-3"><Icon name="database" size={18} class="text-gold" /> sink_config</h2>
+        {profile.available
+          ? <StatusChip tone="success" label="accepting" glyph="●" />
+          : <StatusChip tone="muted" label="paused" />}
+      </div>
+      <table class="data-table">
+        <caption class="sr-only">Contact details</caption>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <th scope="row" class="w-10 !border-b-line !bg-transparent !pr-0 !normal-case !tracking-normal sm:w-28 sm:!pr-4">
+                <span class="flex items-center gap-2"><Icon name={r.icon} size={15} /> <span class="sr-only sm:not-sr-only">{r.key}</span></span>
+              </th>
+              <td class="break-words">
+                {r.href
+                  ? <a href={r.href} class="hover:text-gold" {...(r.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{r.value}{r.href.startsWith('http') && ' ↗'}</a>
+                  : r.value}
+              </td>
+              <td class="w-12 !px-2 text-right">
+                <button type="button" class="copy-btn btn-icon h-9 w-9" data-copy={r.key === 'location' ? r.value : r.href?.replace('mailto:', '') ?? r.value} aria-label={`Copy ${r.key}`}>
+                  <Icon name="copy" size={15} />
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="border-t border-line px-4 py-3 font-mono text-xs text-ink-muted">
+        status: <span class="text-ink">{profile.availability}</span>
+      </p>
+    </section>
+
+    <!-- Form -->
+    <section class="panel" aria-labelledby="form-title">
+      <div class="panel-header">
+        <h2 id="form-title" class="flex items-center gap-3"><Icon name="send" size={18} class="text-gold" /> INSERT INTO inbox</h2>
+      </div>
+
+      <form id="contact-form" class="space-y-5 p-5" novalidate>
+        <div>
+          <label for="f-name" class="mb-1.5 block font-mono text-xs uppercase tracking-[0.04em] text-ink-muted">name</label>
+          <input id="f-name" name="name" required autocomplete="name" aria-describedby="f-name-err" class="field" />
+          <p id="f-name-err" class="field-err hidden">✕ name is required</p>
+        </div>
+        <div>
+          <label for="f-email" class="mb-1.5 block font-mono text-xs uppercase tracking-[0.04em] text-ink-muted">email</label>
+          <input id="f-email" name="email" type="email" required autocomplete="email" aria-describedby="f-email-err" class="field" />
+          <p id="f-email-err" class="field-err hidden">✕ enter a valid email address</p>
+        </div>
+        <div>
+          <label for="f-msg" class="mb-1.5 block font-mono text-xs uppercase tracking-[0.04em] text-ink-muted">message</label>
+          <textarea id="f-msg" name="message" rows="6" required aria-describedby="f-msg-err" class="field h-auto py-3"></textarea>
+          <p id="f-msg-err" class="field-err hidden">✕ message is required</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <button type="submit" class="btn-primary"><span aria-hidden="true">▸</span> Send message</button>
+          <p class="font-mono text-xs text-ink-muted">Opens your email app with the message filled in.</p>
+        </div>
+      </form>
+
+      <div id="contact-done" class="hidden p-5" role="status" tabindex="-1">
+        <div class="rounded border border-success/40 bg-success/10 p-5 font-mono text-[13px]">
+          <p class="flex items-center gap-2 text-success"><Icon name="check" size={18} /> load complete</p>
+          <p class="mt-2 text-ink">1 row staged · <span id="contact-ts" class="tabular-nums text-ink-muted"></span></p>
+          <p class="mt-2 text-ink-muted">Your email app should have opened. If not, write to <a href={`mailto:${profile.email}`} class="text-gold underline">{profile.email}</a>.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .field {
+    @apply block h-11 w-full rounded border border-line bg-surface-2 px-3 font-mono text-[14px] text-ink transition-colors duration-fast placeholder:text-ink-faint;
+  }
+  .field:focus {
+    @apply border-gold outline-none ring-2 ring-gold/30;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-danger;
+  }
+  .field-err {
+    @apply mt-1.5 font-mono text-[13px] text-danger;
+  }
+</style>
+
+<script>
+  import { profile } from '../data/profile';
+
+  // Copy-to-clipboard for each connection value
+  document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy || '');
+        btn.classList.add('!text-success', '!border-success');
+        setTimeout(() => btn.classList.remove('!text-success', '!border-success'), 1500);
+      } catch {
+        /* clipboard unavailable: nothing to do */
+      }
+    });
+  });
+
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const done = document.getElementById('contact-done')!;
+
+  const check = (el: HTMLInputElement | HTMLTextAreaElement) => {
+    const ok = el.type === 'email' ? /^\S+@\S+\.\S+$/.test(el.value.trim()) : el.value.trim().length > 0;
+    el.setAttribute('aria-invalid', String(!ok));
+    document.getElementById(`${el.id}-err`)?.classList.toggle('hidden', ok);
+    return ok;
+  };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.field')];
+    const results = fields.map(check);
+    if (results.includes(false)) {
+      fields[results.indexOf(false)].focus();
+      return;
+    }
+    const data = new FormData(form);
+    const subject = `Portfolio contact from ${data.get('name')}`;
+    const body = `${data.get('message')}\n\n— ${data.get('name')} (${data.get('email')})`;
+    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    document.getElementById('contact-ts')!.textContent = new Date().toISOString().replace('T', ' ').slice(0, 19);
+    form.classList.add('hidden');
+    done.classList.remove('hidden');
+    done.focus();
+  });
+</script>

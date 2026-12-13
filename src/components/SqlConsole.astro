@@ -1,0 +1,98 @@
+---
+// Query console hero (design.md §10.2): the query types in once per session,
+// then the result row appears. Reduced motion shows the final state immediately.
+import Icon from './ui/Icon.astro';
+import StatusChip from './ui/StatusChip.astro';
+import { heroQuery } from '../data/profile';
+
+const KEYWORDS = /\b(SELECT|FROM|WHERE|AND|OR|AS|GROUP BY|ORDER BY|COUNT|ROUND|LIMIT)\b/g;
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const highlight = (line: string) =>
+  esc(line)
+    .replace(/('[^']*')/g, '<span class="text-silver">$1</span>')
+    .replace(KEYWORDS, '<span class="text-gold">$1</span>');
+
+const { file, sql, columns, row } = heroQuery;
+const statusCol = columns.indexOf('status');
+---
+
+<section class="sql-console panel overflow-hidden" aria-label="Profile query">
+  <!-- Window header -->
+  <div class="flex items-center justify-between border-b border-line bg-surface-2 pr-3">
+    <div class="flex items-center">
+      <span class="border-r border-line px-3 py-2.5 text-ink-faint" aria-hidden="true">:::</span>
+      <span class="border-b-2 border-gold px-4 py-2.5 font-mono text-[13px] text-ink">{file}</span>
+    </div>
+    <div class="flex items-center gap-3 font-mono text-xs text-ink-muted">
+      <span class="console-time tabular-nums">0.81s</span>
+      <button type="button" class="console-run inline-flex h-8 items-center gap-1.5 rounded-sm border border-gold/60 px-2.5 text-gold hover:bg-gold/10" aria-label="Run query again">
+        <Icon name="play" size={12} /> Run
+      </button>
+    </div>
+  </div>
+
+  <!-- Editor -->
+  <pre class="overflow-x-auto px-4 py-4 font-mono text-[13px] leading-6"><code class="console-code">{sql.map((line, i) => (
+<span class="flex"><span class="w-6 shrink-0 select-none text-right text-ink-faint">{i + 1}</span><span class="pl-4" data-line={line} set:html={highlight(line)} /></span>
+))}</code></pre>
+
+  <!-- Result grid -->
+  <div class="console-result border-t border-line">
+    <div class="flex gap-4 border-b border-line px-4 font-mono text-xs">
+      <span class="border-b-2 border-gold py-2 text-ink">Results</span>
+      <span class="py-2 text-ink-faint">1 row</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>{columns.map((c) => <th scope="col">{c}</th>)}</tr>
+        </thead>
+        <tbody>
+          <tr class="console-row">
+            {row.map((v, i) => (
+              <td>{i === statusCol ? <StatusChip tone="success" label={v} /> : v}</td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  const KEY = 'console-played';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>(".sql-console").forEach((panel) => {
+    const lines = [...panel.querySelectorAll<HTMLElement>('[data-line]')];
+    const finals = lines.map((l) => l.innerHTML);
+    const row = panel.querySelector<HTMLElement>('.console-row');
+    const time = panel.querySelector<HTMLElement>('.console-time');
+
+    const play = async () => {
+      if (row) row.style.opacity = '0';
+      if (time) time.textContent = 'running…';
+      lines.forEach((l) => (l.textContent = ''));
+      for (let i = 0; i < lines.length; i++) {
+        const text = lines[i].dataset.line || '';
+        for (let c = 1; c <= text.length; c++) {
+          lines[i].textContent = text.slice(0, c);
+          await new Promise((r) => setTimeout(r, 14));
+        }
+        lines[i].innerHTML = finals[i];
+      }
+      if (row) {
+        row.style.transition = 'opacity 240ms cubic-bezier(0.2,0,0,1)';
+        row.style.opacity = '1';
+      }
+      if (time) time.textContent = '0.81s';
+    };
+
+    if (!reduce && !sessionStorage.getItem(KEY)) {
+      sessionStorage.setItem(KEY, '1');
+      play();
+    }
+    panel.querySelector('.console-run')?.addEventListener('click', () => (reduce ? null : play()));
+  });
+</script>

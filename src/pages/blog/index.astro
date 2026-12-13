@@ -1,66 +1,45 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BlogCard from '../../components/BlogCard.astro';
+import ChangelogRow from '../../components/ChangelogRow.astro';
+import Icon from '../../components/ui/Icon.astro';
 
-const allPosts = await getCollection('blog', ({ data }) => {
-  return data.draft !== true;
-});
-
-const sortedPosts = allPosts.sort(
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
-
-const allTags = [...new Set(allPosts.flatMap(post => post.data.tags))].sort();
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 const base = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title="All Posts" description="Browse all blog posts">
-  <div class="max-w-6xl mx-auto px-4 py-12">
-    <!-- Header -->
-    <div class="mb-12 text-center">
-      <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-        All Posts
-      </h1>
-      <p class="text-xl text-gray-600 dark:text-gray-400">
-        {sortedPosts.length} {sortedPosts.length === 1 ? 'article' : 'articles'} and counting
-      </p>
-    </div>
+<BaseLayout title="Blog" description="Writing on data engineering, data quality and analytics engineering by Darshan Pathak.">
+  <header>
+    <p class="eyebrow">// [03] Blog</p>
+    <h1 class="mt-2 font-display text-[40px] font-bold leading-[48px] tracking-[-0.015em]">Changelog</h1>
+    <p class="mt-2 font-mono text-[13px] text-ink-muted">
+      {posts.length} {posts.length === 1 ? 'entry' : 'entries'} · notes from building and testing data systems
+    </p>
+  </header>
 
-    <!-- Tag Filter -->
-    {allTags.length > 0 && (
-      <div class="mb-12">
-        <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
-          Filter by topic
-        </h2>
-        <div class="flex flex-wrap gap-2">
-          {allTags.map(tag => (
-            <a
-              href={`${base}tags/${tag}`}
-              class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full text-sm font-medium text-gray-700 dark:text-gray-300 hover:border-blue-400 dark:hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-all shadow-sm hover:shadow-md"
-            >
-              #{tag}
-            </a>
-          ))}
-        </div>
-      </div>
-    )}
-
-    <!-- Posts Grid -->
-    {sortedPosts.length > 0 ? (
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {sortedPosts.map(post => (
-          <BlogCard post={post} />
+  {tags.length > 0 && (
+    <nav class="mt-6" aria-label="Filter by topic">
+      <ul class="flex flex-wrap gap-2" role="list">
+        <li><span class="chip h-8 border-gold/50 bg-gold/10 text-gold" aria-current="page">all</span></li>
+        {tags.map((t) => (
+          <li><a href={`${base}tags/${t}`} class="chip h-8 hover:border-line-strong">#{t}</a></li>
         ))}
-      </div>
+      </ul>
+    </nav>
+  )}
+
+  <section class="panel mt-6" aria-label="All posts">
+    <div class="panel-header">
+      <span class="flex items-center gap-3"><Icon name="commit" size={18} class="text-gold" /> git log --oneline</span>
+      <a href={`${base}rss.xml`} class="panel-link">RSS</a>
+    </div>
+    {posts.length > 0 ? (
+      <ul class="divide-y divide-line" role="list">{posts.map((post) => <ChangelogRow post={post} />)}</ul>
     ) : (
-      <div class="text-center py-20 bg-white dark:bg-gray-800 rounded-xl shadow-md">
-        <svg class="w-20 h-20 mx-auto mb-4 text-gray-400 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-gray-100">No posts yet</h2>
-        <p class="text-gray-600 dark:text-gray-400">Check back soon for new content!</p>
-      </div>
+      <p class="px-4 py-10 text-center font-mono text-sm text-ink-muted">0 rows returned. Check back soon.</p>
     )}
-  </div>
+  </section>
 </BaseLayout>

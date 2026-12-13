@@ -1,0 +1,17 @@
+---
+// Section heading (spec §3.5): numbered eyebrow + one-line H2.
+interface Props {
+  id: string;
+  num: string;
+  label: string;
+  title: string;
+}
+const { id, num, label, title } = Astro.props;
+---
+
+<header class="mb-6">
+  <p class="font-mono text-xs uppercase tracking-[0.08em]">
+    <span class="text-bronze">{num}</span><span class="ml-3 text-ink-muted">{label}</span>
+  </p>
+  <h2 id={id} class="mt-2 scroll-mt-28 font-display text-[28px] font-semibold leading-tight tracking-tight text-ink">{title}</h2>
+</header>

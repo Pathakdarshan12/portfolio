@@ -1,0 +1,29 @@
+---
+// Snapshot strip (spec §3.3): 4 tiles in one row, hairline separators, no boxes.
+import type { DocMetric } from '../../data/projectDocs';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  metrics: DocMetric[];
+  icons?: boolean;
+}
+const { metrics, icons = true } = Astro.props;
+---
+
+<dl class="grid grid-cols-2 border-y border-line md:grid-cols-4">
+  {metrics.slice(0, 4).map((m, i) => (
+    <div
+      class:list={[
+        'px-4 py-5 md:px-6',
+        i % 2 === 1 && 'border-l border-line',
+        i >= 2 && 'border-t border-line md:border-t-0',
+        i === 2 && 'md:border-l',
+      ]}
+    >
+      {icons && m.icon && <Icon name={m.icon} size={18} class="mb-2 text-bronze" />}
+      <dd class="font-display text-[28px] font-semibold leading-none tabular-nums text-ink">{m.value}</dd>
+      <dt class="mt-2 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">{m.label}</dt>
+      <p class="mt-1 font-mono text-[11px] leading-4 text-ink-faint">{m.context}</p>
+    </div>
+  ))}
+</dl>

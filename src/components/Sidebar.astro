@@ -1,0 +1,102 @@
+---
+// Profile rail (left column in the mockups).
+import { Image } from 'astro:assets';
+import Icon from './ui/Icon.astro';
+import photo from '../assets/images/profile.png';
+import { profile, techStack, focusAreas } from '../data/profile';
+
+const links = [
+  { href: profile.social.github, icon: 'github', label: 'GitHub' },
+  { href: profile.social.linkedin, icon: 'linkedin', label: 'LinkedIn' },
+  { href: profile.social.medium, icon: 'medium', label: 'Medium' },
+];
+---
+
+<aside class="panel p-4 sm:p-5 lg:sticky lg:top-24" aria-label="Profile">
+  <!-- Mobile: photo beside the details. Desktop: stacked rail. -->
+  <div class="flex items-center gap-4 sm:gap-5 lg:block">
+    <!-- Profile photo in a square frame with corner marks -->
+    <div class="frame relative aspect-square w-24 shrink-0 sm:w-28 lg:w-40">
+      <Image
+        src={photo}
+        alt={`Photo of ${profile.name}`}
+        width={320}
+        height={320}
+        class="h-full w-full rounded-sm border border-line object-cover"
+        loading="eager"
+      />
+    </div>
+
+    <ul class="min-w-0 space-y-2 font-mono text-[13px] lg:mt-6 lg:space-y-2.5" role="list">
+      <li>
+        <a href={`mailto:${profile.email}`} class="flex items-center gap-2.5 text-ink hover:text-gold">
+          <Icon name="mail" size={16} class="text-ink-muted" /> <span class="truncate text-[12px]">{profile.email}</span>
+        </a>
+      </li>
+      <li class="flex items-center gap-2.5"><Icon name="pin" size={16} class="text-ink-muted" /> {profile.location}</li>
+      <li class="flex items-start gap-2.5">
+        <span class:list={['mt-1 h-3 w-3 shrink-0 rounded-full', profile.available ? 'bg-success' : 'bg-ink-faint']} aria-hidden="true"></span>
+        <span><span class="sr-only">Status: </span>{profile.availability}</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Tech stack and focus areas: desktop rail only -->
+  <div class="hidden lg:block">
+    <hr class="my-5 border-line" />
+
+    <h2 class="mb-3 font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">Tech stack</h2>
+    <ul class="flex flex-wrap gap-2" role="list">
+      {techStack.map((t) => <li class="chip">{t}</li>)}
+    </ul>
+
+    <hr class="my-5 border-line" />
+
+    <h2 class="mb-3 font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">Focus areas</h2>
+    <ul class="space-y-2 font-mono text-[13px]" role="list">
+      {focusAreas.map((f) => (
+        <li class="flex items-center gap-2.5"><Icon name="folder" size={16} class="text-gold" /> {f}</li>
+      ))}
+    </ul>
+  </div>
+
+  <hr class="my-4 border-line lg:my-5" />
+
+  <div class="flex items-center justify-between gap-3 lg:block">
+    <h2 class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted lg:mb-3">Connect</h2>
+    <ul class="flex gap-2 lg:gap-3" role="list">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} target="_blank" rel="noopener noreferrer" class="btn-icon h-11 w-11" aria-label={`${l.label} (opens in new tab)`}>
+            <Icon name={l.icon} size={18} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</aside>
+
+<style>
+  /* Corner brackets around the photo slot, as in the mockup */
+  .frame::before,
+  .frame::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgb(var(--text-muted));
+    pointer-events: none;
+  }
+  .frame::before {
+    top: -6px;
+    left: -6px;
+    border-top: 1.5px solid;
+    border-left: 1.5px solid;
+  }
+  .frame::after {
+    bottom: -6px;
+    right: -6px;
+    border-bottom: 1.5px solid;
+    border-right: 1.5px solid;
+  }
+</style>

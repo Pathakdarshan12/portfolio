@@ -1,0 +1,30 @@
+---
+// Stroke icons on a 24px grid (Lucide-style, 1.5px stroke). Brand marks are filled.
+interface Props {
+  name: string;
+  class?: string;
+  size?: number;
+}
+
+const { name, class: className = '', size = 20 } = Astro.props;
+
+import { stroke, fill } from './icons';
+
+const isFill = name in fill;
+const body = isFill ? fill[name] : stroke[name] ?? stroke.box;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill={isFill ? 'currentColor' : 'none'}
+  stroke={isFill ? 'none' : 'currentColor'}
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={`shrink-0 ${className}`}
+  aria-hidden="true"
+  set:html={body}
+/>
